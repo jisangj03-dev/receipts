@@ -1,0 +1,205 @@
+import { parseReferences, extractCitations, linkCitations, checkReference } from './core.js';
+import { SAMPLE_TEXT, SAMPLE_REFS } from './sample.js';
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const tone = { verified: 'ok', mismatch: 'warn', partial: 'warn', notfound: 'bad', web: 'mute', error: 'mute' };
+const stampText = { verified: 'Verified', mismatch: 'Wrong details', partial: 'Close match', notfound: 'No record', web: 'Not checked', error: 'Lookup failed' };
+
+// ---- network: bundled answers for the built-in sample, then the live APIs ----
+let sampleCache = null;
+const memo = new Map();
+async function fetchJson(url) {
+  if (sampleCache && url in sampleCache) return sampleCache[url];
+  if (memo.has(url)) return memo.get(url);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const r = await fetch(url);
+    if (r.status === 404) { memo.set(url, { __status: 404 }); return { __status: 404 }; }
+    if (r.status === 429 && attempt === 0) { await new Promise(res => setTimeout(res, 1500)); continue; }
+    if (!r.ok) throw new Error(`HTTP ${r.status} from ${new URL(url).host}`);
+    const j = await r.json(); memo.set(url, j); return j;
+  }
+  throw new Error('Rate limited — try again in a minute');
+}
+async function pool(items, n, fn) {
+  let i = 0;
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) await fn(items[i++]); }));
+}
+
+// ---- on-device AI (lazy, in a worker) ----
+let worker = null, aiReady = null;
+const pending = new Map();
+function loadAI(onProgress) {
+  if (aiReady) return aiReady;
+  worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+  const files = {};
+  aiReady = new Promise((resolve, reject) => {
+    worker.onmessage = ({ data }) => {
+      if (data.type === 'progress' && data.p.status === 'progress' && data.p.total) {
+        files[data.p.file + data.p.name] = [data.p.loaded, data.p.total];
+        const v = Object.values(files), got = v.reduce((a, x) => a + x[0], 0), all = v.reduce((a, x) => a + x[1], 0);
+        onProgress(got / all, all);
+      } else if (data.type === 'ready') resolve();
+      else if (data.type === 'fail') { aiReady = null; reject(new Error(data.error)); }
+      else if (data.type === 'result') { pending.get(data.id)?.(data.r); pending.delete(data.id); }
+    };
+    worker.postMessage({ type: 'load' });
+  });
+  return aiReady;
+}
+let jobId = 0;
+const askAI = (claim, abstract) => new Promise(res => { const id = ++jobId; pending.set(id, res); worker.postMessage({ type: 'check', id, claim, abstract }); });
+
+// ---- rendering ----
+const authorsShort = a => !a?.length ? 'Unknown authors' : a.length > 3 ? `${a.slice(0, 3).join(', ')} et al.` : a.join(', ');
+function apaAuthor(name) {
+  const p = name.trim().split(/\s+/); const fam = p.pop();
+  return p.length ? `${fam}, ${p.map(x => x[0].toUpperCase() + '.').join(' ')}` : fam;
+}
+function apa(rec) {
+  const A = rec.authors.slice(0, 20).map(apaAuthor);
+  const au = A.length > 1 ? `${A.slice(0, -1).join(', ')}, & ${A[A.length - 1]}` : A[0] || '';
+  return `${au} (${rec.year ?? 'n.d.'}). ${rec.title}.${rec.venue ? ' ' + rec.venue + '.' : ''}${rec.doi ? ' https://doi.org/' + rec.doi : ''}`;
+}
+function recordHtml(rec, lead) {
+  return `<div class="rec">${lead} <b>${esc(rec.title)}</b><br><span class="meta">${esc(authorsShort(rec.authors))} · ${esc(rec.year ?? 'n.d.')}${rec.venue ? ' · ' + esc(rec.venue) : ''} · ${esc(rec.source)}${rec.doi ? ` · <a href="https://doi.org/${esc(rec.doi)}" target="_blank" rel="noopener">doi:${esc(rec.doi)}</a>` : ''}</span></div>`;
+}
+function renderCard(li, ref, res) {
+  li.className = 'card ' + (res ? tone[res.verdict] : '');
+  li.querySelector('.num').textContent = `[${ref.num}] ${ref.firstAuthor || ''} ${ref.year || ''}`.trim();
+  li.querySelector('.raw').textContent = ref.raw;
+  const stamp = li.querySelector('.stamp');
+  if (!res) { stamp.textContent = 'checking…'; return; }
+  stamp.textContent = res.label && res.verdict !== 'verified' && res.verdict !== 'notfound' ? res.label : stampText[res.verdict];
+  li.querySelector('.issues').innerHTML = (res.issues || (res.why ? [res.why] : [])).map(i => `<li>${esc(i)}</li>`).join('');
+  const f = li.querySelector('.found');
+  if (res.verdict === 'verified') f.innerHTML = recordHtml(res.match, 'Found:');
+  else if (res.verdict === 'mismatch' || res.verdict === 'partial') {
+    f.innerHTML = recordHtml(res.match, 'Real record:') + `<button type="button" class="btn fix">Copy corrected citation (APA)</button>`;
+    f.querySelector('.fix').onclick = e => { navigator.clipboard.writeText(apa(res.match)); e.target.textContent = 'Copied'; };
+  } else if (res.verdict === 'notfound') {
+    const near = (res.candidates || []).filter(c => c.tSim >= 0.3);
+    f.innerHTML = near.length ? `<p class="subnote">Nearest titles in the index (not a match):</p>` + near.map(c => recordHtml(c, '·')).join('') : '';
+  } else f.innerHTML = '';
+}
+
+function claimChip(c, refs, results, ai) {
+  const out = [];
+  for (const l of c.links) {
+    const ref = refs.find(r => r.id === l.ref), res = results.get(l.ref);
+    const tag = `<span class="cite">[${ref.num}] ${esc(ref.firstAuthor || '')} ${esc(ref.year || '')}</span>`;
+    let chip, ev = '';
+    if (!res) chip = `<span class="chip mute">checking source…</span>`;
+    else if (res.verdict === 'notfound') chip = `<span class="chip bad">Source not found — nothing to check against</span>`;
+    else if (res.verdict === 'web' || res.verdict === 'error') chip = `<span class="chip mute">${esc(stampText[res.verdict])}</span>`;
+    else {
+      const a = ai.get(c.idx + ':' + l.ref);
+      if (a === undefined) chip = `<span class="chip mute">${$('#useAI').checked ? 'AI reading abstract…' : 'AI check off'}</span>`;
+      else {
+        const t = { supported: 'ok', contradicted: 'bad', unclear: 'warn', noabstract: 'mute', error: 'mute' }[a.verdict];
+        chip = `<span class="chip ${t}">${esc(a.label)}</span>`;
+        if (a.evidence) ev = `<blockquote class="evidence">${esc(a.evidence)}<small>closest abstract evidence · ${esc(res.match.source)}${a.verdict === 'supported' ? ` · entailment ${Math.round(a.p * 100)}%` : a.verdict === 'contradicted' ? ` · contradiction ${Math.round(a.p * 100)}%` : ''}</small></blockquote>`;
+      }
+      if (res.verdict !== 'verified') chip += ` <span class="chip warn">reference: ${esc(res.label)}</span>`;
+    }
+    if (l.note) chip += ` <span class="chip warn">${esc(l.note)}</span>`;
+    out.push(`<div class="row">${tag}${chip}</div>${ev}`);
+  }
+  return out.join('');
+}
+
+function render(st) {
+  const { refs, results, claims, link, ai } = st;
+  const v = k => [...results.values()].filter(r => r.verdict === k).length;
+  const aiv = k => [...ai.values()].filter(a => a.verdict === k).length;
+  $('#summary').innerHTML = [
+    ['ok', v('verified'), `of ${refs.length} references verified`],
+    ['warn', v('mismatch') + v('partial'), 'real, but cited with wrong details'],
+    ['bad', v('notfound'), 'not found in any index'],
+    ['ok', aiv('supported'), 'claims backed by the abstract'],
+    ['bad', aiv('contradicted') + link.dangling.length, 'claims contradicted or citing nothing'],
+  ].map(([t, n, s]) => `<div class="${t}"><b>${n}</b><span>${s}</span></div>`).join('');
+  const notes = [];
+  if (link.dangling.length) notes.push(`<p class="note"><b>${link.dangling.length} in-text citation${link.dangling.length > 1 ? 's point' : ' points'} to nothing in the reference list:</b> ${link.dangling.map(d => esc(d.cite)).join(', ')}.</p>`);
+  if (link.unused.length) notes.push(`<p class="note"><b>${link.unused.length} reference${link.unused.length > 1 ? 's are' : ' is'} never cited in the text:</b> ${link.unused.map(id => { const r = refs.find(x => x.id === id); return `[${r.num}] ${esc(r.firstAuthor || '')} ${esc(r.year || '')}`; }).join(', ')}.</p>`);
+  $('#notes').innerHTML = notes.join('');
+  $('#claims').innerHTML = claims.length ? claims.map(c => `<li class="claim"><q>${esc(c.sentence)}</q>${claimChip(c, refs, results, ai) || '<div class="row"><span class="chip bad">Not in reference list</span></div>'}</li>`).join('')
+    : '<li class="subnote">No in-text citations found. Use (Author, Year), Author (Year) or [n].</li>';
+  const ol = $('#cards');
+  if (ol.children.length !== refs.length) { ol.innerHTML = ''; for (const r of refs) ol.append($('#card-t').content.firstElementChild.cloneNode(true)); }
+  refs.forEach((r, i) => renderCard(ol.children[i], r, results.get(r.id)));
+}
+
+function report(st) {
+  const { refs, results, claims, ai } = st;
+  const L = ['# Receipts report', '', `Generated ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC by Receipts (abstract-level checks; see Limits).`, '', '## References'];
+  for (const r of refs) {
+    const res = results.get(r.id) || {};
+    L.push(`- **[${r.num}] ${stampText[res.verdict] || 'unchecked'}** — ${r.raw}`);
+    for (const i of res.issues || []) L.push(`  - ${i}`);
+    if (res.match && res.verdict !== 'notfound') L.push(`  - Record: ${apa(res.match)}`);
+  }
+  L.push('', '## Claims');
+  for (const c of claims) {
+    L.push(`- “${c.sentence}”`);
+    for (const l of c.links) { const a = ai.get(c.idx + ':' + l.ref); const r = refs.find(x => x.id === l.ref); L.push(`  - [${r.num}] ${a ? a.label + (a.evidence ? ` — evidence: “${a.evidence}”` : '') : stampText[results.get(l.ref)?.verdict] || 'not checked'}`); }
+    if (!c.links.length) L.push('  - Cites nothing in the reference list');
+  }
+  return L.join('\n');
+}
+
+// ---- main flow ----
+let state = null;
+async function run(e) {
+  e?.preventDefault();
+  const refs = parseReferences($('#refs').value);
+  const claims = extractCitations($('#text').value).map((c, idx) => ({ ...c, idx }));
+  if (!refs.length && !claims.length) { $('#refs').focus(); return; }
+  const link = linkCitations(claims, refs);
+  const st = state = { refs, claims, link, results: new Map(), ai: new Map() };
+  $('#out').hidden = false; $('#go').disabled = true; $('#go').textContent = 'Checking…';
+  render(st);
+  $('#out').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  const useAI = $('#useAI').checked;
+  const status = $('#ai-status');
+  const aiLoad = useAI ? loadAI((f, total) => {
+    status.hidden = false;
+    status.innerHTML = `Downloading on-device models · ${Math.round(f * 100)}% of ${(total / 1e6).toFixed(0)} MB (one time)<div class="bar"><i style="width:${(f * 100).toFixed(1)}%"></i></div>`;
+  }).then(() => { status.hidden = true; return true; }, err => { status.hidden = false; status.textContent = `On-device AI could not start (${err.message}). Reference checks still work.`; return false; }) : Promise.resolve(false);
+
+  const aiJobs = [];
+  await pool(refs, 3, async ref => {
+    let res;
+    try { res = await checkReference(ref, fetchJson); } catch (err) { res = { verdict: 'error', label: 'Lookup failed', why: String(err.message || err) }; }
+    if (st !== state) return;
+    st.results.set(ref.id, res);
+    render(st);
+    const abs = res.match?.abstract;
+    if (!useAI || !['verified', 'mismatch', 'partial'].includes(res.verdict)) return;
+    for (const c of claims) for (const l of c.links) if (l.ref === ref.id) {
+      if (!abs) { st.ai.set(c.idx + ':' + ref.id, { verdict: 'noabstract', label: 'No abstract in the index' }); continue; }
+      aiJobs.push(aiLoad.then(async ok => {
+        const r = ok ? await askAI(c.claim, abs) : { verdict: 'error', label: 'AI unavailable' };
+        if (st === state) { st.ai.set(c.idx + ':' + ref.id, r); render(st); }
+      }));
+    }
+    render(st);
+  });
+  await Promise.all(aiJobs);
+  if (st === state) { render(st); $('#go').disabled = false; $('#go').textContent = 'Check receipts'; }
+}
+
+$('#form').addEventListener('submit', run);
+$('#sample').addEventListener('click', async () => {
+  if (!sampleCache) sampleCache = await fetch('sample-cache.json').then(r => r.json()).catch(() => ({}));
+  $('#text').value = SAMPLE_TEXT; $('#refs').value = SAMPLE_REFS;
+  run();
+});
+$('#clear').addEventListener('click', () => { $('#text').value = ''; $('#refs').value = ''; $('#out').hidden = true; state = null; $('#go').disabled = false; $('#go').textContent = 'Check receipts'; });
+$('#dl').addEventListener('click', () => {
+  if (!state) return;
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([report(state)], { type: 'text/markdown' })), download: 'receipts-report.md' });
+  a.click(); URL.revokeObjectURL(a.href);
+});
+$('#copy').addEventListener('click', e => { if (state) { navigator.clipboard.writeText($('#summary').innerText.replace(/\n(?=\D)/g, ' ').replace(/\n/g, ' · ')); e.target.textContent = 'Copied'; } });

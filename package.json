@@ -1,0 +1,13 @@
+{
+  "name": "receipts",
+  "version": "1.0.0",
+  "description": "Check that every citation exists, has the right details, and that the cited abstract backs the sentence — in the browser.",
+  "scripts": {
+    "test": "node eval/parse_test.mjs"
+  },
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@huggingface/transformers": "^4.3.2"
+  }
+}

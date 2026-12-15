@@ -1,0 +1,177 @@
+{
+ "summary": {
+  "model": "Xenova/nli-deberta-v3-xsmall",
+  "accuracy": "17/18",
+  "sec_per_claim": "0.38",
+  "by_class": {
+   "supported": "7/8",
+   "contradicted": "6/6",
+   "unclear": "4/4"
+  }
+ },
+ "rows": [
+  {
+   "paper": "freeman",
+   "expect": "supported",
+   "claim": "Students in traditional lecture courses were more likely to fail than students in active learning courses.",
+   "got": "supported",
+   "p": 1,
+   "sim": 0.75,
+   "evidence": "These results indicate that average examination scores improved by about 6% in active learning sections, and that students in classes with traditional lecturing were 1.5 times more likely to fail than were students in classes with active learning."
+  },
+  {
+   "paper": "freeman",
+   "expect": "supported",
+   "claim": "Active learning raised average exam scores by roughly 6 percent.",
+   "got": "supported",
+   "p": 0.99,
+   "sim": 0.77,
+   "evidence": "These results indicate that average examination scores improved by about 6% in active learning sections, and that students in classes with traditional lecturing were 1.5 times more likely to fail than were students in classes with active learning."
+  },
+  {
+   "paper": "freeman",
+   "expect": "contradicted",
+   "claim": "Lecturing produced higher examination scores than active learning in STEM courses.",
+   "got": "contradicted",
+   "p": 0.99,
+   "sim": 0.77,
+   "evidence": "Heterogeneity analyses indicated that both results hold across the STEM disciplines, that active learning increases scores on concept inventories more than on course examinations, and that active learning appears effective across all class sizes--although the greatest effects are in small (n ≤ 50) classes."
+  },
+  {
+   "paper": "freeman",
+   "expect": "unclear",
+   "claim": "Active learning doubles graduation rates for first-generation college students.",
+   "got": "unclear",
+   "p": 0,
+   "sim": 0.7,
+   "evidence": "These results indicate that average examination scores improved by about 6% in active learning sections, and that students in classes with traditional lecturing were 1.5 times more likely to fail than were students in classes with active learning."
+  },
+  {
+   "paper": "walters",
+   "expect": "supported",
+   "claim": "A majority of the citations produced by GPT-3.5 were fabricated.",
+   "got": "contradicted",
+   "p": 0.98,
+   "sim": 0.83,
+   "evidence": "Within this set of documents, 55% of the GPT-3.5 citations but just 18% of the GPT-4 citations are fabricated. Likewise, 43% of the real (non-fabricated) GPT-3.5 citations but just 24% of the real GPT-4 citations include substantive citation errors."
+  },
+  {
+   "paper": "walters",
+   "expect": "supported",
+   "claim": "GPT-4 fabricated far fewer citations than GPT-3.5.",
+   "got": "supported",
+   "p": 0.58,
+   "sim": 0.78,
+   "evidence": "Within this set of documents, 55% of the GPT-3.5 citations but just 18% of the GPT-4 citations are fabricated."
+  },
+  {
+   "paper": "walters",
+   "expect": "contradicted",
+   "claim": "GPT-4 produced no fabricated citations at all.",
+   "got": "contradicted",
+   "p": 1,
+   "sim": 0.61,
+   "evidence": "We then searched multiple databases and websites to determine the prevalence of fabricated citations, to identify errors in the citations to non-fabricated papers, and to evaluate adherence to APA citation format."
+  },
+  {
+   "paper": "walters",
+   "expect": "unclear",
+   "claim": "Fabricated citations are most common in medical literature reviews.",
+   "got": "unclear",
+   "p": 0,
+   "sim": 0.69,
+   "evidence": "Within this set of documents, 55% of the GPT-3.5 citations but just 18% of the GPT-4 citations are fabricated."
+  },
+  {
+   "paper": "ioannidis",
+   "expect": "supported",
+   "claim": "Smaller studies and smaller effect sizes make research findings less likely to be true.",
+   "got": "supported",
+   "p": 0.99,
+   "sim": 0.78,
+   "evidence": "In this framework, a research finding is less likely to be true when the studies conducted in a field are smaller; when effect sizes are smaller; when there is a greater number and lesser preselection of tested relationships; where there is greater flexibility in designs, definitions, outcomes, and analytical modes; when there is greater financial and other interest and prejudice; and when more teams are involved in a scientific field in chase of statistical significance."
+  },
+  {
+   "paper": "ioannidis",
+   "expect": "contradicted",
+   "claim": "Most published research findings are likely to be true.",
+   "got": "contradicted",
+   "p": 0.99,
+   "sim": 0.75,
+   "evidence": "Simulations show that for most study designs and settings, it is more likely for a research claim to be false than true."
+  },
+  {
+   "paper": "ioannidis",
+   "expect": "unclear",
+   "claim": "Preregistration eliminates false findings in psychology.",
+   "got": "unclear",
+   "p": 0,
+   "sim": 0.47,
+   "evidence": "There is increasing concern that most current published research findings are false."
+  },
+  {
+   "paper": "roediger",
+   "expect": "supported",
+   "claim": "Taking memory tests improved long-term retention more than restudying.",
+   "got": "supported",
+   "p": 0.81,
+   "sim": 0.75,
+   "evidence": "However, on the delayed tests, prior testing produced substantially greater retention than studying, even though repeated studying increased students' confidence in their ability to remember the material."
+  },
+  {
+   "paper": "roediger",
+   "expect": "supported",
+   "claim": "Repeated studying made students more confident even though it led to worse delayed retention.",
+   "got": "supported",
+   "p": 0.9,
+   "sim": 0.8,
+   "evidence": "However, on the delayed tests, prior testing produced substantially greater retention than studying, even though repeated studying increased students' confidence in their ability to remember the material."
+  },
+  {
+   "paper": "roediger",
+   "expect": "contradicted",
+   "claim": "Restudying produced better retention than testing on the one-week delayed test.",
+   "got": "contradicted",
+   "p": 0.53,
+   "sim": 0.7,
+   "evidence": "However, on the delayed tests, prior testing produced substantially greater retention than studying, even though repeated studying increased students' confidence in their ability to remember the material. Students then took a final retention test 5 min, 2 days, or 1 week later."
+  },
+  {
+   "paper": "roediger",
+   "expect": "contradicted",
+   "claim": "Testing works only when students receive corrective feedback.",
+   "why": "Abstract: tests were taken \"without feedback\" and still beat restudying on delayed tests (label corrected after review).",
+   "got": "contradicted",
+   "p": 0.86,
+   "sim": 0.64,
+   "evidence": "In two experiments, students studied prose passages and took one or three immediate free-recall tests, without feedback, or restudied the material the same number of times as the students who received tests."
+  },
+  {
+   "paper": "hattie",
+   "expect": "supported",
+   "claim": "Feedback can have either positive or negative effects on learning.",
+   "got": "supported",
+   "p": 1,
+   "sim": 0.88,
+   "evidence": "Feedback is one of the most powerful influences on learning and achievement, but this impact can be either positive or negative."
+  },
+  {
+   "paper": "hattie",
+   "expect": "contradicted",
+   "claim": "Feedback has little influence on learning and achievement.",
+   "got": "contradicted",
+   "p": 1,
+   "sim": 0.65,
+   "evidence": "Feedback is one of the most powerful influences on learning and achievement, but this impact can be either positive or negative."
+  },
+  {
+   "paper": "hattie",
+   "expect": "unclear",
+   "claim": "Written feedback is twice as effective as verbal feedback.",
+   "got": "unclear",
+   "p": 0,
+   "sim": 0.58,
+   "evidence": "Finally, this analysis is used to suggest ways in which feedback can be used to enhance its effectiveness in classrooms."
+  }
+ ]
+}

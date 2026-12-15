@@ -1,0 +1,301 @@
+{
+ "summary": {
+  "real_verified": "23/24",
+  "real_breakdown": {
+   "verified": 23,
+   "partial": 1
+  },
+  "chimera_flagged": "12/12"
+ },
+ "rows": [
+  {
+   "kind": "real",
+   "raw": "Gourley, P. L., Warren, M. E., Hadley, G. R. (1991). Coherent beams from high efficiency two-dimensional surface-emitting semiconductor laser arrays. Applied Physics Letters.",
+   "verdict": "verified",
+   "match": "Coherent beams from high efficiency two-dimensional surface-emitting semiconductor laser arrays",
+   "issues": []
+  },
+  {
+   "kind": "real",
+   "raw": "McCartney, M., Liu, P. J., Fearfull, A. (2024). Early diagnosis is not always an unmitigated good, we need to make it useful for patients and clinicians. BMJ.",
+   "verdict": "verified",
+   "match": "Early diagnosis is not always an unmitigated good, we need to make it useful for patients and clinicians",
+   "issues": []
+  },
+  {
+   "kind": "real",
+   "raw": "Ayala, O. D., Doster, R. S., Manning, S. D. (2019). Raman microspectroscopy differentiates perinatal pathogens on ex vivo infected human fetal membrane tissues. Journal of Biophotonics.",
+   "verdict": "verified",
+   "match": "Raman microspectroscopy differentiates perinatal pathogens on ex vivo infected human fetal membrane tissues",
+   "issues": []
+  },
+  {
+   "kind": "real",
+   "raw": "Moosa, N. (2013). Book Review: \"The Future of African Customary Law\". Potchefstroom Electronic Law Journal/Potchefstroomse Elektroniese Regsblad.",
+   "verdict": "verified",
+   "match": "Book Review: \"The Future of African Customary Law\"",
+   "issues": []
+  },
+  {
+   "kind": "real",
+   "raw": "Corry, P. (2004). A twin track approach. Nursing Standard.",
+   "verdict": "verified",
+   "match": "A twin track approach",
+   "issues": []
+  },
+  {
+   "kind": "real",
+   "raw": "Arcos-Hernández, C., Suárez-Delgado, E., Islas, L. D. (2023). How to study a highly toxic protein to bacteria: A case of voltage sensor domain of mouse sperm-specific sodium/proton exchanger. Protein Expression and Purification.",
+   "verdict": "verified",
+   "match": "How to study a highly toxic protein to bacteria: A case of voltage sensor domain of mouse sperm-specific sodium/proton exchanger",
+   "issues": []
+  },
+  {
+   "kind": "real",
+   "raw": "McAfee, S. A., Russell, J. L., Webb, R. S. (2012). Influence of bias correction on simulated landcover changes. Geophysical Research Letters.",
+   "verdict": "verified",
+   "match": "Influence of bias correction on simulated landcover changes",
+   "issues": []
+  },
+  {
+   "kind": "real",
+   "raw": "Jayaweera, J. A. A. S., Kothalawala, M., Devakanthan, B. (2016). Spondylodiscitis Caused byEnterobacter agglomerans. Case Reports in Infectious Diseases.",
+   "verdict": "partial",
+   "match": "Spondylodiscitis Caused by<i>Enterobacter agglomerans</i>",
+   "issues": [
+    "Closest real title: “Spondylodiscitis Caused by<i>Enterobacter agglomerans</i>” (75% word overlap)."
+   ]
+  },
+  {
+   "kind": "real",
+   "raw": "Choussy, O., Haverbeke, C. V., Babin, E. (2007). Unusual presentation of oropharyngeal Kaposi's sarcoma. Head &amp; Neck.",
+   "verdict": "verified",
+   "match": "Unusual presentation of oropharyngeal Kaposi's sarcoma",
+   "issues": []
+  },
+  {
+   "kind": "real",
+   "raw": "Erricolo, D., Uslenghi, P. (2005). Exact radiation for dipoles on metallic spheroids at the interface between isorefractive half-spaces. IEEE Transactions on Antennas and Propagation.",
+   "verdict": "verified",
+   "match": "Exact radiation for dipoles on metallic spheroids at the interface between isorefractive half-spaces",
+   "issues": []
+  },
+  {
+   "kind": "real",
+   "raw": "Winkler, P. (1991). Socializing the Middle School Science Curriculum. Middle School Journal.",
+   "verdict": "verified",
+   "match": "Socializing the Middle School Science Curriculum",
+   "issues": []
+  },
+  {
+   "kind": "real",
+   "raw": "Jia, B., Tsau, J. S., Barati, R. (2018). Role of molecular diffusion in heterogeneous, naturally fractured shale reservoirs during CO2 huff-n-puff. Journal of Petroleum Science and Engineering.",
+   "verdict": "verified",
+   "match": "Role of molecular diffusion in heterogeneous, naturally fractured shale reservoirs during CO2 huff-n-puff",
+   "issues": []
+  },
+  {
+   "kind": "real",
+   "raw": "Agha, A., Loss, M., Schlitt, H. J. (2011). Recurrence of secondary hyperparathyroidism in patients after total parathyroidectomy with autotransplantation: technical and therapeutic aspects. European Archives of Oto-Rhino-Laryngology.",
+   "verdict": "verified",
+   "match": "Recurrence of secondary hyperparathyroidism in patients after total parathyroidectomy with autotransplantation: technical and therapeutic aspects",
+   "issues": []
+  },
+  {
+   "kind": "real",
+   "raw": "Standop, J., Schneider, M. B., Ulrich, A. (2001). Experimental Animal Models in Pancreatic Carcinogenesis: Lessons for Human Pancreatic Cancer. Digestive Diseases.",
+   "verdict": "verified",
+   "match": "Experimental Animal Models in Pancreatic Carcinogenesis: Lessons for Human Pancreatic Cancer",
+   "issues": []
+  },
+  {
+   "kind": "real",
+   "raw": "Rockley, M., Hiremath, S., Jetty, P. (2019). Functional Durability of Hemodialysis Access. Journal of Vascular Surgery.",
+   "verdict": "verified",
+   "match": "Functional Durability of Hemodialysis Access",
+   "issues": []
+  },
+  {
+   "kind": "real",
+   "raw": "Takayanagi, Y., Yamanaka, M., Fujihara, J. (2020). Evaluation of Relevance between Advanced Glycation End Products and Diabetic Retinopathy Stages Using Skin Autofluorescence. Antioxidants.",
+   "verdict": "verified",
+   "match": "Evaluation of Relevance between Advanced Glycation End Products and Diabetic Retinopathy Stages Using Skin Autofluorescence",
+   "issues": []
+  },
+  {
+   "kind": "real",
+   "raw": "KURDOĞLU, R. S., ATEŞ, N. Y. (2021). STRATEJİK KARAR VERMEDE ERİSTİK GEREKÇELENDİRME: SEZGİSEL KARAR VERMENİN ETKİN UYGULAMASINA BİR TEHDİT. Beykoz Akademi Dergisi.",
+   "verdict": "verified",
+   "match": "STRATEJİK KARAR VERMEDE ERİSTİK GEREKÇELENDİRME: SEZGİSEL KARAR VERMENİN ETKİN UYGULAMASINA BİR TEHDİT",
+   "issues": []
+  },
+  {
+   "kind": "real",
+   "raw": "Rajendran, M., Madabhushi, R. (2009). Risk Exposure of Multinational Firms in India. The Global Studies Journal.",
+   "verdict": "verified",
+   "match": "Risk Exposure of Multinational Firms in India",
+   "issues": []
+  },
+  {
+   "kind": "real",
+   "raw": "Medugu, P. M., Mohammed, Y. A., Rann, H. B. (2021). Relative Efficiency of Some Tests of Two Population Means under Violation of Homoscedacity Assumptions. The International Journal of Science &amp; Technoledge.",
+   "verdict": "verified",
+   "match": "Relative Efficiency of Some Tests of Two Population Means under Violation of Homoscedacity Assumptions",
+   "issues": []
+  },
+  {
+   "kind": "real",
+   "raw": "Jacobs, D. (2017). Booklover-Deciphering and Archiving History. Against the Grain.",
+   "verdict": "verified",
+   "match": "Booklover-Deciphering and Archiving History",
+   "issues": []
+  },
+  {
+   "kind": "real",
+   "raw": "VALADÃO, P., CENNI, F., PIITULAINEN, H. (2023). Effects of the EXECP Intervention on Motor Function, Muscle Strength, and Joint Flexibility in Individuals with Cerebral Palsy. Medicine &amp; Science in Sports &amp; Exercise.",
+   "verdict": "verified",
+   "match": "Effects of the EXECP Intervention on Motor Function, Muscle Strength, and Joint Flexibility in Individuals with Cerebral Palsy",
+   "issues": []
+  },
+  {
+   "kind": "real",
+   "raw": "Hussein Mari Al-Jubouri, M. S., Musleh Muhammad Al-Majma’i, Y. M. (2021). Sources and Evidence of Al-Suhaimi (T.: 1178 A.H.) in his book: Al-I’itisam Bil-Isam. Journal of Language Studies.",
+   "verdict": "verified",
+   "match": "Sources and Evidence of Al-Suhaimi (T.: 1178 A.H.) in his book: Al-I’itisam Bil-Isam",
+   "issues": []
+  },
+  {
+   "kind": "real",
+   "raw": "Gao, C. H., Yu, G., Cai, P. (2021). ggVennDiagram: An Intuitive, Easy-to-Use, and Highly Customizable R Package to Generate Venn Diagram. Frontiers in Genetics.",
+   "verdict": "verified",
+   "match": "ggVennDiagram: An Intuitive, Easy-to-Use, and Highly Customizable R Package to Generate Venn Diagram",
+   "issues": []
+  },
+  {
+   "kind": "real",
+   "raw": "Paspatis, G. A., Papastergiou, V., Mpitouli, A. (2022). Distal Biliary Stent Migration in Patients with Irretrievable Bile Duct Stones: Long-Term Comparison Between Straight and Double-Pigtail Stents. Digestive Diseases and Sciences.",
+   "verdict": "verified",
+   "match": "Distal Biliary Stent Migration in Patients with Irretrievable Bile Duct Stones: Long-Term Comparison Between Straight and Double-Pigtail Stents",
+   "issues": []
+  },
+  {
+   "kind": "chimera",
+   "raw": "Arcos-Hernández, C., Suárez-Delgado, E., Islas, L. D. (1994). Coherent beams from high efficiency two-dimensional surface-emitting semiconductor laser arrays. Applied Physics Letters.",
+   "verdict": "mismatch",
+   "match": "Coherent beams from high efficiency two-dimensional surface-emitting semiconductor laser arrays",
+   "issues": [
+    "No author named Arcos-Hernández on this paper (authors: P. L. Gourley, Mial E. Warren, G. Ronald Hadley, …).",
+    "Year cited as 1994, but the paper is from 1991."
+   ]
+  },
+  {
+   "kind": "chimera",
+   "raw": "McAfee, S. A., Russell, J. L., Webb, R. S. (2027). Early diagnosis is not always an unmitigated good, we need to make it useful for patients and clinicians. BMJ.",
+   "verdict": "mismatch",
+   "match": "Early diagnosis is not always an unmitigated good, we need to make it useful for patients and clinicians",
+   "issues": [
+    "No author named McAfee on this paper (authors: Margaret McCartney, Peter Jianrui Liu, Anne Fearfull, …).",
+    "Year cited as 2027, but the paper is from 2024."
+   ]
+  },
+  {
+   "kind": "chimera",
+   "raw": "Jayaweera, J. A. A. S., Kothalawala, M., Devakanthan, B. (2022). Raman microspectroscopy differentiates perinatal pathogens on ex vivo infected human fetal membrane tissues. Journal of Biophotonics.",
+   "verdict": "mismatch",
+   "match": "Raman microspectroscopy differentiates perinatal pathogens on ex vivo infected human fetal membrane tissues",
+   "issues": [
+    "No author named Jayaweera on this paper (authors: Oscar D. Ayala, Ryan S. Doster, Shannon D. Manning, …).",
+    "Year cited as 2022, but the paper is from 2019."
+   ]
+  },
+  {
+   "kind": "chimera",
+   "raw": "Choussy, O., Haverbeke, C. V., Babin, E. (2016). Book Review: \"The Future of African Customary Law\". Potchefstroom Electronic Law Journal/Potchefstroomse Elektroniese Regsblad.",
+   "verdict": "mismatch",
+   "match": "Book Review: \"The Future of African Customary Law\"",
+   "issues": [
+    "No author named Choussy on this paper (authors: Najma Moosa).",
+    "Year cited as 2016, but the paper is from 2013."
+   ]
+  },
+  {
+   "kind": "chimera",
+   "raw": "Erricolo, D., Uslenghi, P. (2007). A twin track approach. Nursing Standard.",
+   "verdict": "mismatch",
+   "match": "A twin track approach",
+   "issues": [
+    "No author named Erricolo on this paper (authors: Paul Corry).",
+    "Year cited as 2007, but the paper is from 2004."
+   ]
+  },
+  {
+   "kind": "chimera",
+   "raw": "Winkler, P. (2026). How to study a highly toxic protein to bacteria: A case of voltage sensor domain of mouse sperm-specific sodium/proton exchanger. Protein Expression and Purification.",
+   "verdict": "mismatch",
+   "match": "How to study a highly toxic protein to bacteria: A case of voltage sensor domain of mouse sperm-specific sodium/proton exchanger",
+   "issues": [
+    "No author named Winkler on this paper (authors: César Arcos-Hernández, Esteban Suárez-Delgado, León D Islas, …).",
+    "Year cited as 2026, but the paper is from 2022."
+   ]
+  },
+  {
+   "kind": "chimera",
+   "raw": "Jia, B., Tsau, J. S., Barati, R. (2015). Influence of bias correction on simulated landcover changes. Geophysical Research Letters.",
+   "verdict": "mismatch",
+   "match": "Influence of bias correction on simulated landcover changes",
+   "issues": [
+    "No author named Jia on this paper (authors: Stephanie A. McAfee, J. L. Russell, Robert S. Webb).",
+    "Year cited as 2015, but the paper is from 2012."
+   ]
+  },
+  {
+   "kind": "chimera",
+   "raw": "Agha, A., Loss, M., Schlitt, H. J. (2019). Spondylodiscitis Caused byEnterobacter agglomerans. Case Reports in Infectious Diseases.",
+   "verdict": "partial",
+   "match": "Spondylodiscitis Caused by<i>Enterobacter agglomerans</i>",
+   "issues": [
+    "Closest real title: “Spondylodiscitis Caused by<i>Enterobacter agglomerans</i>” (75% word overlap)."
+   ]
+  },
+  {
+   "kind": "chimera",
+   "raw": "Standop, J., Schneider, M. B., Ulrich, A. (2010). Unusual presentation of oropharyngeal Kaposi's sarcoma. Head &amp; Neck.",
+   "verdict": "mismatch",
+   "match": "Unusual presentation of oropharyngeal Kaposi's sarcoma",
+   "issues": [
+    "No author named Standop on this paper (authors: O. Choussy, Christophe Van Haverbeke, E. Babin, …).",
+    "Year cited as 2010, but the paper is from 2007."
+   ]
+  },
+  {
+   "kind": "chimera",
+   "raw": "Rockley, M., Hiremath, S., Jetty, P. (2008). Exact radiation for dipoles on metallic spheroids at the interface between isorefractive half-spaces. IEEE Transactions on Antennas and Propagation.",
+   "verdict": "mismatch",
+   "match": "Exact radiation for dipoles on metallic spheroids at the interface between isorefractive half-spaces",
+   "issues": [
+    "No author named Rockley on this paper (authors: Danilo Erricolo, Piergiorgio L. E. Uslenghi).",
+    "Year cited as 2008, but the paper is from 2005."
+   ]
+  },
+  {
+   "kind": "chimera",
+   "raw": "Takayanagi, Y., Yamanaka, M., Fujihara, J. (1994). Socializing the Middle School Science Curriculum. Middle School Journal.",
+   "verdict": "mismatch",
+   "match": "Socializing the Middle School Science Curriculum",
+   "issues": [
+    "No author named Takayanagi on this paper (authors: Paul Winkler).",
+    "Year cited as 1994, but the paper is from 1991."
+   ]
+  },
+  {
+   "kind": "chimera",
+   "raw": "KURDOĞLU, R. S., ATEŞ, N. Y. (2021). Role of molecular diffusion in heterogeneous, naturally fractured shale reservoirs during CO2 huff-n-puff. Journal of Petroleum Science and Engineering.",
+   "verdict": "mismatch",
+   "match": "Role of molecular diffusion in heterogeneous, naturally fractured shale reservoirs during CO2 huff-n-puff",
+   "issues": [
+    "No author named KURDOĞLU on this paper (authors: Bao Jia, Jyun‐Syung Tsau, Reza Barati).",
+    "Year cited as 2021, but the paper is from 2018."
+   ]
+  }
+ ]
+}

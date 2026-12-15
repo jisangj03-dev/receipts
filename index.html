@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receipts — does your citation actually say that?</title>
+<meta name="description" content="Receipts checks every reference in a paper or essay: does the source exist, are the details right, and does its abstract actually support the sentence that cites it. Runs in your browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M6 2h20v28l-3.3-2.2L19.3 30 16 27.8 12.7 30 9.3 27.8 6 30z' fill='%23f6f1e7' stroke='%23161513' stroke-width='2'/><path d='M10 10h12M10 15h12M10 20h7' stroke='%23161513' stroke-width='2'/></svg>">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@800,700&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="./" aria-label="Receipts home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 2h20v28l-3.3-2.2L19.3 30 16 27.8 12.7 30 9.3 27.8 6 30z"/><path d="M10 10h12M10 15h12M10 20h7"/></svg>
+      Receipts
+    </a>
+    <nav><a href="#how">How it works</a><a href="#limits">Limits</a><a href="https://github.com/jisangj03-dev/receipts" rel="noopener">Source</a></nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <h1>Does your citation<br><span>actually say that?</span></h1>
+    <p class="lede">Paste a paragraph and its reference list. Receipts checks that every source exists, that the authors and year are right, and whether the paper's abstract really backs the sentence that cites it.</p>
+    <p class="trust"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5z"/></svg>Your text stays in this tab. Only reference titles and DOIs are sent to the open indexes OpenAlex and Crossref. The AI runs on your device.</p>
+  </section>
+
+  <section class="wrap work">
+    <form id="form" class="inputs" autocomplete="off">
+      <div class="field">
+        <label for="text">Your text <small>with in-text citations — APA (Smith, 2020), narrative Smith (2020), or numeric [3]</small></label>
+        <textarea id="text" rows="9" spellcheck="false" placeholder="Paste a paragraph, an essay or a paper section…"></textarea>
+      </div>
+      <div class="field">
+        <label for="refs">Reference list <small>one per line, or numbered [1] … — APA, MLA, IEEE, Harvard, Vancouver</small></label>
+        <textarea id="refs" rows="9" spellcheck="false" placeholder="Hattie, J., &amp; Timperley, H. (2007). The power of feedback. Review of Educational Research, 77(1), 81–112."></textarea>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="useAI" checked>
+        <span>Check claims with on-device AI <small>first run downloads two open models (~120 MB), then they are cached</small></span>
+      </label>
+      <div class="actions">
+        <button type="submit" class="btn primary" id="go">Check receipts</button>
+        <button type="button" class="btn" id="sample">Try a sample</button>
+        <button type="button" class="btn ghost" id="clear">Clear</button>
+      </div>
+    </form>
+
+    <section id="out" class="out" aria-live="polite" hidden>
+      <div class="summary" id="summary"></div>
+      <div id="notes"></div>
+      <div id="ai-status" class="ai-status" hidden></div>
+      <h2 class="sec">Claims <small>does the cited paper back the sentence?</small></h2>
+      <ol id="claims" class="claims"></ol>
+      <h2 class="sec">References <small>does the source exist, with these details?</small></h2>
+      <ol id="cards" class="cards"></ol>
+      <div class="export">
+        <button type="button" class="btn" id="dl">Download report (.md)</button>
+        <button type="button" class="btn ghost" id="copy">Copy summary</button>
+      </div>
+    </section>
+  </section>
+
+  <section id="how" class="wrap prose">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><b>Read the references.</b> Receipts parses each entry (APA, MLA, IEEE, Harvard, Vancouver) for its title, first author, year and DOI, and links every in-text citation to its entry.</li>
+      <li><b>Find the real record.</b> It looks the DOI up, or searches the title, in OpenAlex (250M+ works) and Crossref, then scores candidates on title overlap, author and year.</li>
+      <li><b>Compare the details.</b> A real title with the wrong first author or year, a DOI that belongs to another paper, or no record at all — the typical marks of AI-invented references.</li>
+      <li><b>Check the claim.</b> A sentence-embedding model (all-MiniLM-L6-v2) picks the abstract sentences closest to the claim; a natural-language-inference model (DeBERTa-v3) decides whether they entail or contradict it. If no abstract sentence is even on topic, Receipts says “not discussed” instead of guessing.</li>
+    </ol>
+    <h2 id="limits">Limits — read before acting on a result</h2>
+    <ul class="limits">
+      <li><b>Abstracts, not full texts.</b> “Not stated in abstract” means: open the paper and look. It does not mean the citation is wrong.</li>
+      <li><b>Coverage.</b> Books, theses, reports, very new papers and non-English sources may be missing from the indexes. “No matching record” is a prompt to check, not proof of fabrication.</li>
+      <li><b>Numbers.</b> The small on-device model is weak with numbers: it may miss that “55%” means “a majority”, and it can misread “55% of A but 18% of B”. So Receipts never says “contradicted” when every number in the claim appears together in one abstract sentence — it says “Numbers match — check wording” and shows that sentence.</li>
+      <li><b>Not an AI-writing detector.</b> Receipts never guesses who or what wrote a text. A flagged reference is a conversation starter, never evidence of misconduct on its own.</li>
+    </ul>
+    <p class="bench">Tested on a frozen benchmark in the repository: 43/43 hand-built cases (20 real, 10 wrong-author/year “chimeras”, 10 invented, 3 wrong DOIs), 35/36 on a held-out random Crossref sample, and 17/18 claim judgements. <a href="https://github.com/jisangj03-dev/receipts#evaluation">See the evaluation</a>.</p>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>Receipts — built for SLAY HACKS 2026. Data: <a href="https://openalex.org" rel="noopener">OpenAlex</a> (CC0) and <a href="https://www.crossref.org" rel="noopener">Crossref</a>. Models: <a href="https://huggingface.co/Xenova/nli-deberta-v3-xsmall" rel="noopener">nli-deberta-v3-xsmall</a>, <a href="https://huggingface.co/Xenova/all-MiniLM-L6-v2" rel="noopener">all-MiniLM-L6-v2</a> via <a href="https://huggingface.co/docs/transformers.js" rel="noopener">Transformers.js</a>. MIT licence.</p>
+</footer>
+
+<template id="card-t">
+  <li class="card">
+    <div class="card-top"><span class="num"></span><span class="stamp">checking…</span></div>
+    <p class="raw"></p>
+    <ul class="issues"></ul>
+    <div class="found"></div>
+  </li>
+</template>
+<script type="module" src="app.js"></script>
+</body>
+</html>
