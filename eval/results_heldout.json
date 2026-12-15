@@ -5,7 +5,8 @@
    "verified": 23,
    "partial": 1
   },
-  "chimera_flagged": "12/12"
+  "chimera_authors_flagged": "12/12",
+  "chimera_year_flagged": "12/12"
  },
  "rows": [
   {
@@ -40,7 +41,7 @@
    "kind": "real",
    "raw": "Corry, P. (2004). A twin track approach. Nursing Standard.",
    "verdict": "verified",
-   "match": "A twin track approach",
+   "match": "A twin track approach: Health professionals who see people with both mental health needs and substance misuse problems must work together, urges a new campaign. Paul Corry reports",
    "issues": []
   },
   {
@@ -179,78 +180,71 @@
    "issues": []
   },
   {
-   "kind": "chimera",
-   "raw": "Arcos-Hernández, C., Suárez-Delgado, E., Islas, L. D. (1994). Coherent beams from high efficiency two-dimensional surface-emitting semiconductor laser arrays. Applied Physics Letters.",
+   "kind": "chimera_authors",
+   "raw": "Arcos-Hernández, C., Suárez-Delgado, E., Islas, L. D. (1991). Coherent beams from high efficiency two-dimensional surface-emitting semiconductor laser arrays. Applied Physics Letters.",
    "verdict": "mismatch",
    "match": "Coherent beams from high efficiency two-dimensional surface-emitting semiconductor laser arrays",
    "issues": [
-    "No author named Arcos-Hernández on this paper (authors: P. L. Gourley, Mial E. Warren, G. Ronald Hadley, …).",
-    "Year cited as 1994, but the paper is from 1991."
+    "No author named Arcos-Hernández on this paper (authors: P. L. Gourley, Mial E. Warren, G. Ronald Hadley, …)."
    ]
   },
   {
-   "kind": "chimera",
-   "raw": "McAfee, S. A., Russell, J. L., Webb, R. S. (2027). Early diagnosis is not always an unmitigated good, we need to make it useful for patients and clinicians. BMJ.",
+   "kind": "chimera_authors",
+   "raw": "McAfee, S. A., Russell, J. L., Webb, R. S. (2024). Early diagnosis is not always an unmitigated good, we need to make it useful for patients and clinicians. BMJ.",
    "verdict": "mismatch",
    "match": "Early diagnosis is not always an unmitigated good, we need to make it useful for patients and clinicians",
    "issues": [
-    "No author named McAfee on this paper (authors: Margaret McCartney, Peter Jianrui Liu, Anne Fearfull, …).",
-    "Year cited as 2027, but the paper is from 2024."
+    "No author named McAfee on this paper (authors: Margaret McCartney, Peter Jianrui Liu, Anne Fearfull, …)."
    ]
   },
   {
-   "kind": "chimera",
-   "raw": "Jayaweera, J. A. A. S., Kothalawala, M., Devakanthan, B. (2022). Raman microspectroscopy differentiates perinatal pathogens on ex vivo infected human fetal membrane tissues. Journal of Biophotonics.",
+   "kind": "chimera_authors",
+   "raw": "Jayaweera, J. A. A. S., Kothalawala, M., Devakanthan, B. (2019). Raman microspectroscopy differentiates perinatal pathogens on ex vivo infected human fetal membrane tissues. Journal of Biophotonics.",
    "verdict": "mismatch",
    "match": "Raman microspectroscopy differentiates perinatal pathogens on ex vivo infected human fetal membrane tissues",
    "issues": [
-    "No author named Jayaweera on this paper (authors: Oscar D. Ayala, Ryan S. Doster, Shannon D. Manning, …).",
-    "Year cited as 2022, but the paper is from 2019."
+    "No author named Jayaweera on this paper (authors: Oscar D. Ayala, Ryan S. Doster, Shannon D. Manning, …)."
    ]
   },
   {
-   "kind": "chimera",
-   "raw": "Choussy, O., Haverbeke, C. V., Babin, E. (2016). Book Review: \"The Future of African Customary Law\". Potchefstroom Electronic Law Journal/Potchefstroomse Elektroniese Regsblad.",
+   "kind": "chimera_authors",
+   "raw": "Choussy, O., Haverbeke, C. V., Babin, E. (2013). Book Review: \"The Future of African Customary Law\". Potchefstroom Electronic Law Journal/Potchefstroomse Elektroniese Regsblad.",
    "verdict": "mismatch",
    "match": "Book Review: \"The Future of African Customary Law\"",
    "issues": [
-    "No author named Choussy on this paper (authors: Najma Moosa).",
-    "Year cited as 2016, but the paper is from 2013."
+    "No author named Choussy on this paper (authors: Najma Moosa)."
    ]
   },
   {
-   "kind": "chimera",
-   "raw": "Erricolo, D., Uslenghi, P. (2007). A twin track approach. Nursing Standard.",
+   "kind": "chimera_authors",
+   "raw": "Erricolo, D., Uslenghi, P. (2004). A twin track approach. Nursing Standard.",
    "verdict": "mismatch",
-   "match": "A twin track approach",
+   "match": "A twin track approach: Health professionals who see people with both mental health needs and substance misuse problems must work together, urges a new campaign. Paul Corry reports",
    "issues": [
-    "No author named Erricolo on this paper (authors: Paul Corry).",
-    "Year cited as 2007, but the paper is from 2004."
+    "No author named Erricolo on this paper (authors: Paul Corry)."
    ]
   },
   {
-   "kind": "chimera",
-   "raw": "Winkler, P. (2026). How to study a highly toxic protein to bacteria: A case of voltage sensor domain of mouse sperm-specific sodium/proton exchanger. Protein Expression and Purification.",
+   "kind": "chimera_authors",
+   "raw": "Winkler, P. (2023). How to study a highly toxic protein to bacteria: A case of voltage sensor domain of mouse sperm-specific sodium/proton exchanger. Protein Expression and Purification.",
    "verdict": "mismatch",
    "match": "How to study a highly toxic protein to bacteria: A case of voltage sensor domain of mouse sperm-specific sodium/proton exchanger",
    "issues": [
-    "No author named Winkler on this paper (authors: César Arcos-Hernández, Esteban Suárez-Delgado, León D Islas, …).",
-    "Year cited as 2026, but the paper is from 2022."
+    "No author named Winkler on this paper (authors: César Arcos-Hernández, Esteban Suárez-Delgado, León D Islas, …)."
    ]
   },
   {
-   "kind": "chimera",
-   "raw": "Jia, B., Tsau, J. S., Barati, R. (2015). Influence of bias correction on simulated landcover changes. Geophysical Research Letters.",
+   "kind": "chimera_authors",
+   "raw": "Jia, B., Tsau, J. S., Barati, R. (2012). Influence of bias correction on simulated landcover changes. Geophysical Research Letters.",
    "verdict": "mismatch",
    "match": "Influence of bias correction on simulated landcover changes",
    "issues": [
-    "No author named Jia on this paper (authors: Stephanie A. McAfee, J. L. Russell, Robert S. Webb).",
-    "Year cited as 2015, but the paper is from 2012."
+    "No author named Jia on this paper (authors: Stephanie A. McAfee, J. L. Russell, Robert S. Webb)."
    ]
   },
   {
-   "kind": "chimera",
-   "raw": "Agha, A., Loss, M., Schlitt, H. J. (2019). Spondylodiscitis Caused byEnterobacter agglomerans. Case Reports in Infectious Diseases.",
+   "kind": "chimera_authors",
+   "raw": "Agha, A., Loss, M., Schlitt, H. J. (2016). Spondylodiscitis Caused byEnterobacter agglomerans. Case Reports in Infectious Diseases.",
    "verdict": "partial",
    "match": "Spondylodiscitis Caused by<i>Enterobacter agglomerans</i>",
    "issues": [
@@ -258,43 +252,147 @@
    ]
   },
   {
-   "kind": "chimera",
-   "raw": "Standop, J., Schneider, M. B., Ulrich, A. (2010). Unusual presentation of oropharyngeal Kaposi's sarcoma. Head &amp; Neck.",
+   "kind": "chimera_authors",
+   "raw": "Standop, J., Schneider, M. B., Ulrich, A. (2007). Unusual presentation of oropharyngeal Kaposi's sarcoma. Head &amp; Neck.",
    "verdict": "mismatch",
    "match": "Unusual presentation of oropharyngeal Kaposi's sarcoma",
    "issues": [
-    "No author named Standop on this paper (authors: O. Choussy, Christophe Van Haverbeke, E. Babin, …).",
-    "Year cited as 2010, but the paper is from 2007."
+    "No author named Standop on this paper (authors: O. Choussy, Christophe Van Haverbeke, E. Babin, …)."
    ]
   },
   {
-   "kind": "chimera",
-   "raw": "Rockley, M., Hiremath, S., Jetty, P. (2008). Exact radiation for dipoles on metallic spheroids at the interface between isorefractive half-spaces. IEEE Transactions on Antennas and Propagation.",
+   "kind": "chimera_authors",
+   "raw": "Rockley, M., Hiremath, S., Jetty, P. (2005). Exact radiation for dipoles on metallic spheroids at the interface between isorefractive half-spaces. IEEE Transactions on Antennas and Propagation.",
    "verdict": "mismatch",
    "match": "Exact radiation for dipoles on metallic spheroids at the interface between isorefractive half-spaces",
    "issues": [
-    "No author named Rockley on this paper (authors: Danilo Erricolo, Piergiorgio L. E. Uslenghi).",
-    "Year cited as 2008, but the paper is from 2005."
+    "No author named Rockley on this paper (authors: Danilo Erricolo, Piergiorgio L. E. Uslenghi)."
    ]
   },
   {
-   "kind": "chimera",
-   "raw": "Takayanagi, Y., Yamanaka, M., Fujihara, J. (1994). Socializing the Middle School Science Curriculum. Middle School Journal.",
+   "kind": "chimera_authors",
+   "raw": "Takayanagi, Y., Yamanaka, M., Fujihara, J. (1991). Socializing the Middle School Science Curriculum. Middle School Journal.",
    "verdict": "mismatch",
    "match": "Socializing the Middle School Science Curriculum",
    "issues": [
-    "No author named Takayanagi on this paper (authors: Paul Winkler).",
-    "Year cited as 1994, but the paper is from 1991."
+    "No author named Takayanagi on this paper (authors: Paul Winkler)."
    ]
   },
   {
-   "kind": "chimera",
-   "raw": "KURDOĞLU, R. S., ATEŞ, N. Y. (2021). Role of molecular diffusion in heterogeneous, naturally fractured shale reservoirs during CO2 huff-n-puff. Journal of Petroleum Science and Engineering.",
+   "kind": "chimera_authors",
+   "raw": "KURDOĞLU, R. S., ATEŞ, N. Y. (2018). Role of molecular diffusion in heterogeneous, naturally fractured shale reservoirs during CO2 huff-n-puff. Journal of Petroleum Science and Engineering.",
    "verdict": "mismatch",
    "match": "Role of molecular diffusion in heterogeneous, naturally fractured shale reservoirs during CO2 huff-n-puff",
    "issues": [
-    "No author named KURDOĞLU on this paper (authors: Bao Jia, Jyun‐Syung Tsau, Reza Barati).",
-    "Year cited as 2021, but the paper is from 2018."
+    "No author named KURDOĞLU on this paper (authors: Bao Jia, Jyun‐Syung Tsau, Reza Barati)."
+   ]
+  },
+  {
+   "kind": "chimera_year",
+   "raw": "Agha, A., Loss, M., Schlitt, H. J. (2014). Recurrence of secondary hyperparathyroidism in patients after total parathyroidectomy with autotransplantation: technical and therapeutic aspects. European Archives of Oto-Rhino-Laryngology.",
+   "verdict": "mismatch",
+   "match": "Recurrence of secondary hyperparathyroidism in patients after total parathyroidectomy with autotransplantation: technical and therapeutic aspects",
+   "issues": [
+    "Year cited as 2014, but the paper is from 2011."
+   ]
+  },
+  {
+   "kind": "chimera_year",
+   "raw": "Standop, J., Schneider, M. B., Ulrich, A. (2004). Experimental Animal Models in Pancreatic Carcinogenesis: Lessons for Human Pancreatic Cancer. Digestive Diseases.",
+   "verdict": "mismatch",
+   "match": "Experimental Animal Models in Pancreatic Carcinogenesis: Lessons for Human Pancreatic Cancer",
+   "issues": [
+    "Year cited as 2004, but the paper is from 2001."
+   ]
+  },
+  {
+   "kind": "chimera_year",
+   "raw": "Rockley, M., Hiremath, S., Jetty, P. (2022). Functional Durability of Hemodialysis Access. Journal of Vascular Surgery.",
+   "verdict": "mismatch",
+   "match": "Functional Durability of Hemodialysis Access",
+   "issues": [
+    "Year cited as 2022, but the paper is from 2019."
+   ]
+  },
+  {
+   "kind": "chimera_year",
+   "raw": "Takayanagi, Y., Yamanaka, M., Fujihara, J. (2023). Evaluation of Relevance between Advanced Glycation End Products and Diabetic Retinopathy Stages Using Skin Autofluorescence. Antioxidants.",
+   "verdict": "mismatch",
+   "match": "Evaluation of Relevance between Advanced Glycation End Products and Diabetic Retinopathy Stages Using Skin Autofluorescence",
+   "issues": [
+    "Year cited as 2023, but the paper is from 2020."
+   ]
+  },
+  {
+   "kind": "chimera_year",
+   "raw": "KURDOĞLU, R. S., ATEŞ, N. Y. (2024). STRATEJİK KARAR VERMEDE ERİSTİK GEREKÇELENDİRME: SEZGİSEL KARAR VERMENİN ETKİN UYGULAMASINA BİR TEHDİT. Beykoz Akademi Dergisi.",
+   "verdict": "mismatch",
+   "match": "STRATEJİK KARAR VERMEDE ERİSTİK GEREKÇELENDİRME: SEZGİSEL KARAR VERMENİN ETKİN UYGULAMASINA BİR TEHDİT",
+   "issues": [
+    "Year cited as 2024, but the paper is from 2021."
+   ]
+  },
+  {
+   "kind": "chimera_year",
+   "raw": "Rajendran, M., Madabhushi, R. (2012). Risk Exposure of Multinational Firms in India. The Global Studies Journal.",
+   "verdict": "mismatch",
+   "match": "Risk Exposure of Multinational Firms in India",
+   "issues": [
+    "Year cited as 2012, but the paper is from 2009."
+   ]
+  },
+  {
+   "kind": "chimera_year",
+   "raw": "Medugu, P. M., Mohammed, Y. A., Rann, H. B. (2024). Relative Efficiency of Some Tests of Two Population Means under Violation of Homoscedacity Assumptions. The International Journal of Science &amp; Technoledge.",
+   "verdict": "mismatch",
+   "match": "Relative Efficiency of Some Tests of Two Population Means under Violation of Homoscedacity Assumptions",
+   "issues": [
+    "Year cited as 2024, but the paper is from 2021."
+   ]
+  },
+  {
+   "kind": "chimera_year",
+   "raw": "Jacobs, D. (2020). Booklover-Deciphering and Archiving History. Against the Grain.",
+   "verdict": "mismatch",
+   "match": "Booklover-Deciphering and Archiving History",
+   "issues": [
+    "Year cited as 2020, but the paper is from 2017."
+   ]
+  },
+  {
+   "kind": "chimera_year",
+   "raw": "VALADÃO, P., CENNI, F., PIITULAINEN, H. (2026). Effects of the EXECP Intervention on Motor Function, Muscle Strength, and Joint Flexibility in Individuals with Cerebral Palsy. Medicine &amp; Science in Sports &amp; Exercise.",
+   "verdict": "mismatch",
+   "match": "Effects of the EXECP Intervention on Motor Function, Muscle Strength, and Joint Flexibility in Individuals with Cerebral Palsy",
+   "issues": [
+    "Year cited as 2026, but the paper is from 2023."
+   ]
+  },
+  {
+   "kind": "chimera_year",
+   "raw": "Hussein Mari Al-Jubouri, M. S., Musleh Muhammad Al-Majma’i, Y. M. (2024). Sources and Evidence of Al-Suhaimi (T.: 1178 A.H.) in his book: Al-I’itisam Bil-Isam. Journal of Language Studies.",
+   "verdict": "mismatch",
+   "match": "Sources and Evidence of Al-Suhaimi (T.: 1178 A.H.) in his book: Al-I’itisam Bil-Isam",
+   "issues": [
+    "Year cited as 2024, but the paper is from 2021."
+   ]
+  },
+  {
+   "kind": "chimera_year",
+   "raw": "Gao, C. H., Yu, G., Cai, P. (2024). ggVennDiagram: An Intuitive, Easy-to-Use, and Highly Customizable R Package to Generate Venn Diagram. Frontiers in Genetics.",
+   "verdict": "mismatch",
+   "match": "ggVennDiagram: An Intuitive, Easy-to-Use, and Highly Customizable R Package to Generate Venn Diagram",
+   "issues": [
+    "Year cited as 2024, but the paper is from 2021."
+   ]
+  },
+  {
+   "kind": "chimera_year",
+   "raw": "Paspatis, G. A., Papastergiou, V., Mpitouli, A. (2025). Distal Biliary Stent Migration in Patients with Irretrievable Bile Duct Stones: Long-Term Comparison Between Straight and Double-Pigtail Stents. Digestive Diseases and Sciences.",
+   "verdict": "mismatch",
+   "match": "Distal Biliary Stent Migration in Patients with Irretrievable Bile Duct Stones: Long-Term Comparison Between Straight and Double-Pigtail Stents",
+   "issues": [
+    "Year cited as 2025, but the paper is from 2022."
    ]
   }
  ]

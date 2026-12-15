@@ -1,0 +1,2070 @@
+{
+ "summary": {
+  "model": "Xenova/nli-deberta-v3-xsmall",
+  "pairs": 340,
+  "sec_per_pair": "0.22",
+  "confusion_rows_expected_cols_got": {
+   "supported": {
+    "supported": 57,
+    "contradicted": 31,
+    "unclear": 50
+   },
+   "contradicted": {
+    "supported": 4,
+    "contradicted": 46,
+    "unclear": 21
+   },
+   "unclear": {
+    "supported": 4,
+    "contradicted": 39,
+    "unclear": 88
+   }
+  },
+  "accuracy": "191/340",
+  "contradicted_precision": "46/116",
+  "supported_precision": "57/65",
+  "real_support_wrongly_contradicted": "31/138"
+ },
+ "rows": [
+  {
+   "id": 1,
+   "doc": 31715818,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 3,
+   "doc": 14717500,
+   "expect": "supported",
+   "got": "contradicted"
+  },
+  {
+   "id": 5,
+   "doc": 13734012,
+   "expect": "supported",
+   "got": "contradicted"
+  },
+  {
+   "id": 13,
+   "doc": 1606628,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 36,
+   "doc": 5152028,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 36,
+   "doc": 11705328,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 42,
+   "doc": 18174210,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 48,
+   "doc": 13734012,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 49,
+   "doc": 5953485,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 50,
+   "doc": 12580014,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 51,
+   "doc": 45638119,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 53,
+   "doc": 45638119,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 54,
+   "doc": 49556906,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 56,
+   "doc": 4709641,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 57,
+   "doc": 4709641,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 70,
+   "doc": 5956380,
+   "expect": "supported",
+   "got": "contradicted"
+  },
+  {
+   "id": 70,
+   "doc": 4414547,
+   "expect": "supported",
+   "got": "contradicted"
+  },
+  {
+   "id": 72,
+   "doc": 6076903,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 75,
+   "doc": 4387784,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 94,
+   "doc": 1215116,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 99,
+   "doc": 18810195,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 100,
+   "doc": 4381486,
+   "expect": "supported",
+   "got": "contradicted"
+  },
+  {
+   "id": 113,
+   "doc": 6157837,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 115,
+   "doc": 33872649,
+   "expect": "contradicted",
+   "got": "unclear"
+  },
+  {
+   "id": 118,
+   "doc": 6372244,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 124,
+   "doc": 4883040,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 127,
+   "doc": 21598000,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 128,
+   "doc": 8290953,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 129,
+   "doc": 27768226,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 130,
+   "doc": 27768226,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 132,
+   "doc": 7975937,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 133,
+   "doc": 38485364,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 133,
+   "doc": 6969753,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 133,
+   "doc": 17934082,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 133,
+   "doc": 16280642,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 133,
+   "doc": 12640810,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 137,
+   "doc": 26016929,
+   "expect": "supported",
+   "got": "contradicted"
+  },
+  {
+   "id": 141,
+   "doc": 6955746,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 141,
+   "doc": 14437255,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 142,
+   "doc": 10582939,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 143,
+   "doc": 10582939,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 146,
+   "doc": 10582939,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 148,
+   "doc": 1084345,
+   "expect": "supported",
+   "got": "contradicted"
+  },
+  {
+   "id": 163,
+   "doc": 18872233,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 171,
+   "doc": 12670680,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 179,
+   "doc": 16322674,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 179,
+   "doc": 27123743,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 179,
+   "doc": 23557241,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 179,
+   "doc": 17450673,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 180,
+   "doc": 16966326,
+   "expect": "contradicted",
+   "got": "unclear"
+  },
+  {
+   "id": 183,
+   "doc": 12827098,
+   "expect": "contradicted",
+   "got": "supported"
+  },
+  {
+   "id": 185,
+   "doc": 18340282,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 198,
+   "doc": 2177022,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 208,
+   "doc": 13519661,
+   "expect": "supported",
+   "got": "contradicted"
+  },
+  {
+   "id": 212,
+   "doc": 22038539,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 213,
+   "doc": 13625993,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 216,
+   "doc": 21366394,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 217,
+   "doc": 21366394,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 218,
+   "doc": 21366394,
+   "expect": "supported",
+   "got": "contradicted"
+  },
+  {
+   "id": 219,
+   "doc": 21366394,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 230,
+   "doc": 3067015,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 232,
+   "doc": 10536636,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 233,
+   "doc": 4388470,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 236,
+   "doc": 4388470,
+   "expect": "supported",
+   "got": "contradicted"
+  },
+  {
+   "id": 237,
+   "doc": 4942718,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 238,
+   "doc": 2251426,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 239,
+   "doc": 14079881,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 248,
+   "doc": 1568684,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 249,
+   "doc": 1568684,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 261,
+   "doc": 1122279,
+   "expect": "supported",
+   "got": "contradicted"
+  },
+  {
+   "id": 261,
+   "doc": 10697096,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 268,
+   "doc": 970012,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 269,
+   "doc": 970012,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 274,
+   "doc": 11614737,
+   "expect": "contradicted",
+   "got": "unclear"
+  },
+  {
+   "id": 275,
+   "doc": 4961038,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 275,
+   "doc": 14241418,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 275,
+   "doc": 14819804,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 279,
+   "doc": 14376683,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 294,
+   "doc": 10874408,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 295,
+   "doc": 20310709,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 298,
+   "doc": 39381118,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 300,
+   "doc": 3553087,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 303,
+   "doc": 4388470,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 312,
+   "doc": 6173523,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 314,
+   "doc": 4347374,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 324,
+   "doc": 2014909,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 327,
+   "doc": 17997584,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 338,
+   "doc": 23349986,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 343,
+   "doc": 7873737,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 343,
+   "doc": 5884524,
+   "expect": "supported",
+   "got": "contradicted"
+  },
+  {
+   "id": 350,
+   "doc": 16927286,
+   "expect": "unclear",
+   "got": "supported"
+  },
+  {
+   "id": 354,
+   "doc": 8774475,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 362,
+   "doc": 38587347,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 380,
+   "doc": 19005293,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 384,
+   "doc": 13770184,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 385,
+   "doc": 9955779,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 385,
+   "doc": 9767444,
+   "expect": "unclear",
+   "got": "supported"
+  },
+  {
+   "id": 386,
+   "doc": 16495649,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 388,
+   "doc": 1148122,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 399,
+   "doc": 791050,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 410,
+   "doc": 14924526,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 411,
+   "doc": 14924526,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 415,
+   "doc": 6309659,
+   "expect": "supported",
+   "got": "contradicted"
+  },
+  {
+   "id": 421,
+   "doc": 11172205,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 431,
+   "doc": 28937856,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 436,
+   "doc": 14637235,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 437,
+   "doc": 18399038,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 439,
+   "doc": 4423559,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 440,
+   "doc": 4423559,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 443,
+   "doc": 10165258,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 452,
+   "doc": 12804937,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 452,
+   "doc": 464511,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 475,
+   "doc": 18678095,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 478,
+   "doc": 14767844,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 491,
+   "doc": 56893404,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 501,
+   "doc": 17930286,
+   "expect": "supported",
+   "got": "contradicted"
+  },
+  {
+   "id": 502,
+   "doc": 13071728,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 507,
+   "doc": 30774694,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 508,
+   "doc": 13980338,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 513,
+   "doc": 13230773,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 514,
+   "doc": 16256507,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 516,
+   "doc": 29564505,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 517,
+   "doc": 15663829,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 521,
+   "doc": 34873974,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 525,
+   "doc": 13639330,
+   "expect": "supported",
+   "got": "contradicted"
+  },
+  {
+   "id": 527,
+   "doc": 3863543,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 528,
+   "doc": 5476778,
+   "expect": "supported",
+   "got": "contradicted"
+  },
+  {
+   "id": 532,
+   "doc": 12991445,
+   "expect": "contradicted",
+   "got": "unclear"
+  },
+  {
+   "id": 533,
+   "doc": 12991445,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 535,
+   "doc": 39368721,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 536,
+   "doc": 16056514,
+   "expect": "supported",
+   "got": "contradicted"
+  },
+  {
+   "id": 539,
+   "doc": 13282296,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 540,
+   "doc": 11886686,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 540,
+   "doc": 25007443,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 544,
+   "doc": 24221369,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 549,
+   "doc": 9433958,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 551,
+   "doc": 33499189,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 552,
+   "doc": 1471041,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 554,
+   "doc": 1049501,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 560,
+   "doc": 40096222,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 569,
+   "doc": 23460562,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 575,
+   "doc": 10300888,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 577,
+   "doc": 5289038,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 578,
+   "doc": 8764879,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 587,
+   "doc": 16999023,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 589,
+   "doc": 10984005,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 593,
+   "doc": 19675911,
+   "expect": "supported",
+   "got": "contradicted"
+  },
+  {
+   "id": 597,
+   "doc": 12779444,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 597,
+   "doc": 36355784,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 597,
+   "doc": 25742130,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 598,
+   "doc": 25742130,
+   "expect": "contradicted",
+   "got": "unclear"
+  },
+  {
+   "id": 613,
+   "doc": 9638032,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 619,
+   "doc": 20888849,
+   "expect": "contradicted",
+   "got": "unclear"
+  },
+  {
+   "id": 619,
+   "doc": 2565138,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 623,
+   "doc": 17000834,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 628,
+   "doc": 24512064,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 636,
+   "doc": 24294572,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 637,
+   "doc": 25649714,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 641,
+   "doc": 5912283,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 641,
+   "doc": 31554917,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 644,
+   "doc": 13619127,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 649,
+   "doc": 12789595,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 659,
+   "doc": 1215116,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 660,
+   "doc": 1215116,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 674,
+   "doc": 2095573,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 684,
+   "doc": 4942718,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 690,
+   "doc": 18750453,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 691,
+   "doc": 10991183,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 692,
+   "doc": 24088502,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 693,
+   "doc": 24088502,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 700,
+   "doc": 4350400,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 702,
+   "doc": 4350400,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 715,
+   "doc": 18421962,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 716,
+   "doc": 18421962,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 718,
+   "doc": 17587795,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 721,
+   "doc": 1834762,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 723,
+   "doc": 5531479,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 727,
+   "doc": 7521113,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 728,
+   "doc": 7521113,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 728,
+   "doc": 36444198,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 729,
+   "doc": 26851674,
+   "expect": "supported",
+   "got": "contradicted"
+  },
+  {
+   "id": 742,
+   "doc": 32159283,
+   "expect": "supported",
+   "got": "contradicted"
+  },
+  {
+   "id": 743,
+   "doc": 32159283,
+   "expect": "contradicted",
+   "got": "unclear"
+  },
+  {
+   "id": 744,
+   "doc": 8460275,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 756,
+   "doc": 2831620,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 759,
+   "doc": 1805641,
+   "expect": "contradicted",
+   "got": "unclear"
+  },
+  {
+   "id": 768,
+   "doc": 6421792,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 770,
+   "doc": 15476777,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 775,
+   "doc": 32275758,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 781,
+   "doc": 24338780,
+   "expect": "contradicted",
+   "got": "supported"
+  },
+  {
+   "id": 783,
+   "doc": 40632104,
+   "expect": "unclear",
+   "got": "supported"
+  },
+  {
+   "id": 784,
+   "doc": 2356950,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 785,
+   "doc": 12471115,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 793,
+   "doc": 8551160,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 800,
+   "doc": 22543403,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 805,
+   "doc": 22180793,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 808,
+   "doc": 36606083,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 811,
+   "doc": 19799455,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 814,
+   "doc": 33387953,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 820,
+   "doc": 8646760,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 821,
+   "doc": 8646760,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 823,
+   "doc": 15319019,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 830,
+   "doc": 1897324,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 831,
+   "doc": 1897324,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 832,
+   "doc": 30303335,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 834,
+   "doc": 5483793,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 837,
+   "doc": 15928989,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 839,
+   "doc": 1469751,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 845,
+   "doc": 17741440,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 847,
+   "doc": 16787954,
+   "expect": "contradicted",
+   "got": "unclear"
+  },
+  {
+   "id": 852,
+   "doc": 13843341,
+   "expect": "contradicted",
+   "got": "unclear"
+  },
+  {
+   "id": 859,
+   "doc": 1982286,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 870,
+   "doc": 195689316,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 873,
+   "doc": 1180972,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 873,
+   "doc": 19307912,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 873,
+   "doc": 27393799,
+   "expect": "contradicted",
+   "got": "unclear"
+  },
+  {
+   "id": 873,
+   "doc": 29025270,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 873,
+   "doc": 3315558,
+   "expect": "contradicted",
+   "got": "unclear"
+  },
+  {
+   "id": 879,
+   "doc": 8426046,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 880,
+   "doc": 8426046,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 882,
+   "doc": 14803797,
+   "expect": "contradicted",
+   "got": "supported"
+  },
+  {
+   "id": 887,
+   "doc": 18855191,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 903,
+   "doc": 10648422,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 904,
+   "doc": 7370282,
+   "expect": "supported",
+   "got": "contradicted"
+  },
+  {
+   "id": 907,
+   "doc": 6923961,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 911,
+   "doc": 11254556,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 913,
+   "doc": 3203590,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 914,
+   "doc": 3203590,
+   "expect": "unclear",
+   "got": "supported"
+  },
+  {
+   "id": 921,
+   "doc": 1642727,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 922,
+   "doc": 17077004,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 936,
+   "doc": 5483793,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 956,
+   "doc": 12956194,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 957,
+   "doc": 123859,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 960,
+   "doc": 8780599,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 967,
+   "doc": 2119889,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 967,
+   "doc": 8997410,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 971,
+   "doc": 46695481,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 971,
+   "doc": 27873158,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 971,
+   "doc": 28617573,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 971,
+   "doc": 9764256,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 975,
+   "doc": 5304891,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 982,
+   "doc": 2988714,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 985,
+   "doc": 6828370,
+   "expect": "supported",
+   "got": "contradicted"
+  },
+  {
+   "id": 993,
+   "doc": 16472469,
+   "expect": "contradicted",
+   "got": "unclear"
+  },
+  {
+   "id": 1012,
+   "doc": 9745001,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 1014,
+   "doc": 6277638,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 1019,
+   "doc": 11603066,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 1020,
+   "doc": 9433958,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 1021,
+   "doc": 9433958,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 1024,
+   "doc": 5373138,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 1029,
+   "doc": 13923140,
+   "expect": "contradicted",
+   "got": "unclear"
+  },
+  {
+   "id": 1029,
+   "doc": 13940200,
+   "expect": "contradicted",
+   "got": "unclear"
+  },
+  {
+   "id": 1029,
+   "doc": 11899391,
+   "expect": "contradicted",
+   "got": "unclear"
+  },
+  {
+   "id": 1041,
+   "doc": 25254425,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 1041,
+   "doc": 16626264,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 1049,
+   "doc": 12486491,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 1062,
+   "doc": 20381484,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 1086,
+   "doc": 39281140,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 1088,
+   "doc": 37549932,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 1089,
+   "doc": 17628888,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 1099,
+   "doc": 7662206,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 1100,
+   "doc": 7662206,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 1104,
+   "doc": 3898784,
+   "expect": "supported",
+   "got": "contradicted"
+  },
+  {
+   "id": 1107,
+   "doc": 20532591,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 1110,
+   "doc": 13770184,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 1121,
+   "doc": 4456756,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 1130,
+   "doc": 17997584,
+   "expect": "contradicted",
+   "got": "unclear"
+  },
+  {
+   "id": 1132,
+   "doc": 33499189,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 1132,
+   "doc": 9283422,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 1137,
+   "doc": 33370,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 1140,
+   "doc": 12009265,
+   "expect": "contradicted",
+   "got": "unclear"
+  },
+  {
+   "id": 1144,
+   "doc": 10071552,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 1146,
+   "doc": 13906581,
+   "expect": "supported",
+   "got": "contradicted"
+  },
+  {
+   "id": 1150,
+   "doc": 11369420,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 1163,
+   "doc": 15305881,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 1175,
+   "doc": 31272411,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 1179,
+   "doc": 31272411,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 1180,
+   "doc": 31272411,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 1185,
+   "doc": 16737210,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 1187,
+   "doc": 52873726,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 1191,
+   "doc": 30655442,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 1194,
+   "doc": 11419230,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 1196,
+   "doc": 25649714,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 1197,
+   "doc": 25649714,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 1199,
+   "doc": 16760369,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 1200,
+   "doc": 3441524,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 1202,
+   "doc": 3475317,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 1204,
+   "doc": 31141365,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 1207,
+   "doc": 18909530,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 1213,
+   "doc": 14407673,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 1216,
+   "doc": 24142891,
+   "expect": "supported",
+   "got": "contradicted"
+  },
+  {
+   "id": 1221,
+   "doc": 19736671,
+   "expect": "contradicted",
+   "got": "unclear"
+  },
+  {
+   "id": 1225,
+   "doc": 9650982,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 1226,
+   "doc": 13777138,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 1232,
+   "doc": 13905670,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 1241,
+   "doc": 4427392,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 1245,
+   "doc": 7662395,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 1245,
+   "doc": 7662395,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 1259,
+   "doc": 24341590,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 1262,
+   "doc": 44172171,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 1266,
+   "doc": 37480103,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 1270,
+   "doc": 13900610,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 1271,
+   "doc": 13768432,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 1272,
+   "doc": 17081238,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 1273,
+   "doc": 11041152,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 1274,
+   "doc": 12428814,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 1274,
+   "doc": 27731651,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 1274,
+   "doc": 4406819,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 1278,
+   "doc": 11335781,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 1279,
+   "doc": 11335781,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 1280,
+   "doc": 4387784,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 1281,
+   "doc": 4387784,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 1282,
+   "doc": 23649163,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 1290,
+   "doc": 4687948,
+   "expect": "supported",
+   "got": "contradicted"
+  },
+  {
+   "id": 1292,
+   "doc": 56893404,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 1298,
+   "doc": 11718220,
+   "expect": "supported",
+   "got": "contradicted"
+  },
+  {
+   "id": 1303,
+   "doc": 12631697,
+   "expect": "contradicted",
+   "got": "unclear"
+  },
+  {
+   "id": 1316,
+   "doc": 27910499,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 1319,
+   "doc": 16284655,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 1320,
+   "doc": 16284655,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 1332,
+   "doc": 5304891,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 1335,
+   "doc": 27910499,
+   "expect": "supported",
+   "got": "contradicted"
+  },
+  {
+   "id": 1336,
+   "doc": 27910499,
+   "expect": "contradicted",
+   "got": "supported"
+  },
+  {
+   "id": 1337,
+   "doc": 20231138,
+   "expect": "supported",
+   "got": "contradicted"
+  },
+  {
+   "id": 1339,
+   "doc": 15482274,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 1344,
+   "doc": 9559146,
+   "expect": "unclear",
+   "got": "contradicted"
+  },
+  {
+   "id": 1352,
+   "doc": 12885341,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 1359,
+   "doc": 11614737,
+   "expect": "contradicted",
+   "got": "unclear"
+  },
+  {
+   "id": 1362,
+   "doc": 8290953,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 1363,
+   "doc": 8290953,
+   "expect": "unclear",
+   "got": "unclear"
+  },
+  {
+   "id": 1368,
+   "doc": 2425364,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 1370,
+   "doc": 2425364,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 1379,
+   "doc": 16322674,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 1379,
+   "doc": 27123743,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 1379,
+   "doc": 23557241,
+   "expect": "supported",
+   "got": "supported"
+  },
+  {
+   "id": 1379,
+   "doc": 17450673,
+   "expect": "supported",
+   "got": "unclear"
+  },
+  {
+   "id": 1382,
+   "doc": 17755060,
+   "expect": "contradicted",
+   "got": "contradicted"
+  },
+  {
+   "id": 1385,
+   "doc": 306006,
+   "expect": "supported",
+   "got": "contradicted"
+  },
+  {
+   "id": 1389,
+   "doc": 23895668,
+   "expect": "supported",
+   "got": "contradicted"
+  },
+  {
+   "id": 1395,
+   "doc": 17717391,
+   "expect": "unclear",
+   "got": "unclear"
+  }
+ ]
+}

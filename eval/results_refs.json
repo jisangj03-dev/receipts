@@ -131,7 +131,7 @@
    "verdict": "verified",
    "label": "Verified",
    "title": "Improving students' learning with effective learning techniques",
-   "match": "Improving Students’ Learning With Effective Learning Techniques",
+   "match": "Improving Students’ Learning With Effective Learning Techniques: Promising Directions From Cognitive and Educational Psychology",
    "issues": []
   },
   {
@@ -258,9 +258,9 @@
    "verdict": "mismatch",
    "label": "Real title, wrong details",
    "title": "Improving students' learning with effective learning techniques",
-   "match": "Improving Students’ Learning With Effective Learning Techniques",
+   "match": "Improving Students’ Learning With Effective Learning Techniques: Promising Directions From Cognitive and Educational Psychology",
    "issues": [
-    "Willingham is an author, but not the first author (first author: John Dunlosky).",
+    "Willingham is an author, but not the first author (first author: John T. Dunlosky).",
     "Year cited as 2009, but the paper is from 2013."
    ]
   },
@@ -280,7 +280,7 @@
    "verdict": "notfound",
    "label": "No matching record",
    "title": "Adaptive feedback loops in AI-assisted undergraduate writing: A longitudinal study of 40 classrooms",
-   "match": "Generative AI-assisted feedback and EFL writing: a study on proficiency, revision frequency and writing quality",
+   "match": "Using automated written corrective feedback in the writing classrooms: effects on L2 writing accuracy",
    "issues": [
     "No indexed work matches this title. It may be fabricated — or a book chapter, thesis or very new paper that OpenAlex and Crossref do not index yet."
    ]
@@ -290,30 +290,22 @@
    "verdict": "notfound",
    "label": "No matching record",
    "title": "Retrieval cues and quiz frequency predict semester-long retention in first-year chemistry",
-   "match": "Assessment of the Short-Term Outcomes of a Semester-Long CURE in General Chemistry Lab",
+   "match": "Improving First-Semester General Chemistry Student Success Through Retrieval Practice",
    "issues": [
     "No indexed work matches this title. It may be fabricated — or a book chapter, thesis or very new paper that OpenAlex and Crossref do not index yet."
    ]
   },
   {
    "kind": "fabricated",
-   "verdict": "notfound",
-   "label": "No matching record",
-   "title": "The cognitive cost of tab switching during online lectures: Evidence from eye tracking",
-   "match": "The cognitive processing of candidates during reading tests: Evidence from eye-tracking",
-   "issues": [
-    "No indexed work matches this title. It may be fabricated — or a book chapter, thesis or very new paper that OpenAlex and Crossref do not index yet."
-   ]
+   "verdict": "error",
+   "label": "Lookup failed",
+   "title": "The cognitive cost of tab switching during online lectures: Evidence from eye tracking"
   },
   {
    "kind": "fabricated",
-   "verdict": "notfound",
-   "label": "No matching record",
-   "title": "Large language models reduce citation accuracy in graduate theses: A randomized audit",
-   "match": "Emergent analogical reasoning in large language models",
-   "issues": [
-    "No indexed work matches this title. It may be fabricated — or a book chapter, thesis or very new paper that OpenAlex and Crossref do not index yet."
-   ]
+   "verdict": "error",
+   "label": "Lookup failed",
+   "title": "Large language models reduce citation accuracy in graduate theses: A randomized audit"
   },
   {
    "kind": "fabricated",
@@ -327,12 +319,12 @@
   },
   {
    "kind": "fabricated",
-   "verdict": "notfound",
-   "label": "No matching record",
+   "verdict": "partial",
+   "label": "Close, not exact",
    "title": "Peer tutoring networks and dropout risk in community colleges: A graph-based analysis",
-   "match": "Nudging study habits: A field experiment on peer tutoring in higher education",
+   "match": "Peer Tutoring at Community Colleges",
    "issues": [
-    "No indexed work matches this title. It may be fabricated — or a book chapter, thesis or very new paper that OpenAlex and Crossref do not index yet."
+    "Closest real title: “Peer Tutoring at Community Colleges” (73% word overlap)."
    ]
   },
   {
@@ -340,37 +332,29 @@
    "verdict": "notfound",
    "label": "No matching record",
    "title": "Hallucinated references as a marker of unsupervised chatbot use in undergraduate essays",
-   "match": "Rubrics in higher education: an exploration of undergraduate students’ understanding and perspectives",
+   "match": "Sharp increase in hallucinated references",
    "issues": [
     "No indexed work matches this title. It may be fabricated — or a book chapter, thesis or very new paper that OpenAlex and Crossref do not index yet."
    ]
   },
   {
    "kind": "fabricated",
-   "verdict": "notfound",
-   "label": "No matching record",
-   "title": "Sleep regularity, not duration, predicts exam performance in engineering students",
-   "match": "Sleep duration regularity, but not sleep duration, is associated with microvascular function in college students",
-   "issues": [
-    "No indexed work matches this title. It may be fabricated — or a book chapter, thesis or very new paper that OpenAlex and Crossref do not index yet."
-   ]
+   "verdict": "error",
+   "label": "Lookup failed",
+   "title": "Sleep regularity, not duration, predicts exam performance in engineering students"
   },
   {
    "kind": "fabricated",
-   "verdict": "notfound",
-   "label": "No matching record",
-   "title": "Teacher trust in automated essay scoring across five West African countries",
-   "match": "Automated Essay Scoring Systems",
-   "issues": [
-    "No indexed work matches this title. It may be fabricated — or a book chapter, thesis or very new paper that OpenAlex and Crossref do not index yet."
-   ]
+   "verdict": "error",
+   "label": "Lookup failed",
+   "title": "Teacher trust in automated essay scoring across five West African countries"
   },
   {
    "kind": "fabricated",
    "verdict": "notfound",
    "label": "No matching record",
    "title": "Microcredential stacking and wage returns for adult learners in Sweden",
-   "match": "Explaining international differences in wage inequality: Skills matter",
+   "match": "",
    "issues": [
     "No indexed work matches this title. It may be fabricated — or a book chapter, thesis or very new paper that OpenAlex and Crossref do not index yet."
    ]

@@ -7,13 +7,16 @@ const tone = { verified: 'ok', mismatch: 'warn', partial: 'warn', notfound: 'bad
 const stampText = { verified: 'Verified', mismatch: 'Wrong details', partial: 'Close match', notfound: 'No record', web: 'Not checked', error: 'Lookup failed' };
 
 // ---- network: bundled answers for the built-in sample, then the live APIs ----
-let sampleCache = null;
+let sampleCache = null, oaLimited = false;
 const memo = new Map();
+const OA_HOST = 'https://api.openalex.org/';
 async function fetchJson(url) {
   if (sampleCache && url in sampleCache) return sampleCache[url];
   if (memo.has(url)) return memo.get(url);
+  const key = url.startsWith(OA_HOST) && localStorage.getItem('oakey');
   for (let attempt = 0; attempt < 2; attempt++) {
-    const r = await fetch(url);
+    const r = await fetch(key ? `${url}&api_key=${encodeURIComponent(key)}` : url);
+    if (r.status === 429 && url.startsWith(OA_HOST)) oaLimited = true;
     if (r.status === 404) { memo.set(url, { __status: 404 }); return { __status: 404 }; }
     if (r.status === 429 && attempt === 0) { await new Promise(res => setTimeout(res, 1500)); continue; }
     if (!r.ok) throw new Error(`HTTP ${r.status} from ${new URL(url).host}`);
@@ -59,7 +62,9 @@ function apaAuthor(name) {
 function apa(rec) {
   const A = rec.authors.slice(0, 20).map(apaAuthor);
   const au = A.length > 1 ? `${A.slice(0, -1).join(', ')}, & ${A[A.length - 1]}` : A[0] || '';
-  return `${au} (${rec.year ?? 'n.d.'}). ${rec.title}.${rec.venue ? ' ' + rec.venue + '.' : ''}${rec.doi ? ' https://doi.org/' + rec.doi : ''}`;
+  const vol = rec.volume ? `, ${rec.volume}${rec.issue ? `(${rec.issue})` : ''}` : '';
+  const src = rec.venue ? ` ${rec.venue}${vol}${rec.pages ? ', ' + rec.pages : ''}.` : '';
+  return `${au} (${rec.year ?? 'n.d.'}). ${rec.title}.${src}${rec.doi ? ' https://doi.org/' + rec.doi : ''}`;
 }
 function recordHtml(rec, lead) {
   return `<div class="rec">${lead} <b>${esc(rec.title)}</b><br><span class="meta">${esc(authorsShort(rec.authors))} · ${esc(rec.year ?? 'n.d.')}${rec.venue ? ' · ' + esc(rec.venue) : ''} · ${esc(rec.source)}${rec.doi ? ` · <a href="https://doi.org/${esc(rec.doi)}" target="_blank" rel="noopener">doi:${esc(rec.doi)}</a>` : ''}</span></div>`;
@@ -74,9 +79,12 @@ function renderCard(li, ref, res) {
   li.querySelector('.issues').innerHTML = (res.issues || (res.why ? [res.why] : [])).map(i => `<li>${esc(i)}</li>`).join('');
   const f = li.querySelector('.found');
   if (res.verdict === 'verified') f.innerHTML = recordHtml(res.match, 'Found:');
-  else if (res.verdict === 'mismatch' || res.verdict === 'partial') {
-    f.innerHTML = recordHtml(res.match, 'Real record:') + `<button type="button" class="btn fix">Copy corrected citation (APA)</button>`;
+  else if (res.verdict === 'mismatch') {
+    f.innerHTML = recordHtml(res.match, 'Real record:') + `<button type="button" class="btn fix">Copy the real record (APA style)</button><p class="subnote">Only cite a paper you have read.</p>`;
     f.querySelector('.fix').onclick = e => { navigator.clipboard.writeText(apa(res.match)); e.target.textContent = 'Copied'; };
+  } else if (res.verdict === 'partial') {
+    // Titles only partly agree: this may be a different paper, so offer no "corrected" citation.
+    f.innerHTML = recordHtml(res.match, 'Closest record (may be a different paper):');
   } else if (res.verdict === 'notfound') {
     const near = (res.candidates || []).filter(c => c.tSim >= 0.3);
     f.innerHTML = near.length ? `<p class="subnote">Nearest titles in the index (not a match):</p>` + near.map(c => recordHtml(c, '·')).join('') : '';
@@ -98,7 +106,9 @@ function claimChip(c, refs, results, ai) {
       else {
         const t = { supported: 'ok', contradicted: 'bad', unclear: 'warn', noabstract: 'mute', error: 'mute' }[a.verdict];
         chip = `<span class="chip ${t}">${esc(a.label)}</span>`;
-        if (a.evidence) ev = `<blockquote class="evidence">${esc(a.evidence)}<small>closest abstract evidence · ${esc(res.match.source)}${a.verdict === 'supported' ? ` · entailment ${Math.round(a.p * 100)}%` : a.verdict === 'contradicted' ? ` · contradiction ${Math.round(a.p * 100)}%` : ''}</small></blockquote>`;
+        if (a.evidence) ev = `<blockquote class="evidence">${esc(a.evidence)}<small>closest abstract evidence · ${esc(res.match.source)}${a.verdict === 'supported' ? ` · model score: entails ${Math.round(a.p * 100)}%` : a.verdict === 'contradicted' || a.maybe ? ` · model score: contradicts ${Math.round(a.p * 100)}%` : ''}</small></blockquote>`;
+        const more = (a.top || []).filter(t => t.sentence !== a.evidence);
+        if (more.length) ev += `<details class="more"><summary>Other passages the model read (${more.length})</summary>${more.map(t => `<p>${esc(t.sentence)} <small>entails ${Math.round(t.entail * 100)}% · contradicts ${Math.round(t.contra * 100)}%</small></p>`).join('')}</details>`;
       }
       if (res.verdict !== 'verified') chip += ` <span class="chip warn">reference: ${esc(res.label)}</span>`;
     }
@@ -117,14 +127,15 @@ function render(st) {
     ['warn', v('mismatch') + v('partial'), 'real, but cited with wrong details'],
     ['bad', v('notfound'), 'not found in any index'],
     ['ok', aiv('supported'), 'claims backed by the abstract'],
-    ['bad', aiv('contradicted') + link.dangling.length, 'claims contradicted or citing nothing'],
+    ['warn', claims.filter(c => !c.links.length || c.links.some(l => { const a = ai.get(c.idx + ':' + l.ref); return a?.verdict === 'contradicted' || a?.maybe; })).length, 'claims to re-read: the abstract may disagree, or nothing is cited'],
   ].map(([t, n, s]) => `<div class="${t}"><b>${n}</b><span>${s}</span></div>`).join('');
   const notes = [];
   if (link.dangling.length) notes.push(`<p class="note"><b>${link.dangling.length} in-text citation${link.dangling.length > 1 ? 's point' : ' points'} to nothing in the reference list:</b> ${link.dangling.map(d => esc(d.cite)).join(', ')}.</p>`);
-  if (link.unused.length) notes.push(`<p class="note"><b>${link.unused.length} reference${link.unused.length > 1 ? 's are' : ' is'} never cited in the text:</b> ${link.unused.map(id => { const r = refs.find(x => x.id === id); return `[${r.num}] ${esc(r.firstAuthor || '')} ${esc(r.year || '')}`; }).join(', ')}.</p>`);
+  if (oaLimited) notes.push(`<p class="note"><b>OpenAlex's free daily search budget for your network is used up.</b> Title searches now use Crossref alone and may be less accurate. Add your own free OpenAlex key above, or try again after midnight UTC.</p>`);
+  if (claims.length && link.unused.length) notes.push(`<p class="note"><b>${link.unused.length} reference${link.unused.length > 1 ? 's are' : ' is'} never cited in the text:</b> ${link.unused.map(id => { const r = refs.find(x => x.id === id); return `[${r.num}] ${esc(r.firstAuthor || '')} ${esc(r.year || '')}`; }).join(', ')}.</p>`);
   $('#notes').innerHTML = notes.join('');
   $('#claims').innerHTML = claims.length ? claims.map(c => `<li class="claim"><q>${esc(c.sentence)}</q>${claimChip(c, refs, results, ai) || '<div class="row"><span class="chip bad">Not in reference list</span></div>'}</li>`).join('')
-    : '<li class="subnote">No in-text citations found. Use (Author, Year), Author (Year) or [n].</li>';
+    : '<li class="subnote">No in-text citations found. Use (Author, Year), Author (Year), (Author page), [n] or (n).</li>';
   const ol = $('#cards');
   if (ol.children.length !== refs.length) { ol.innerHTML = ''; for (const r of refs) ol.append($('#card-t').content.firstElementChild.cloneNode(true)); }
   refs.forEach((r, i) => renderCard(ol.children[i], r, results.get(r.id)));
@@ -191,6 +202,8 @@ async function run(e) {
 }
 
 $('#form').addEventListener('submit', run);
+$('#oakey').value = localStorage.getItem('oakey') || '';
+$('#oakey').addEventListener('change', e => { const k = e.target.value.trim(); k ? localStorage.setItem('oakey', k) : localStorage.removeItem('oakey'); memo.clear(); });
 $('#sample').addEventListener('click', async () => {
   if (!sampleCache) sampleCache = await fetch('sample-cache.json').then(r => r.json()).catch(() => ({}));
   $('#text').value = SAMPLE_TEXT; $('#refs').value = SAMPLE_REFS;
@@ -200,6 +213,6 @@ $('#clear').addEventListener('click', () => { $('#text').value = ''; $('#refs').
 $('#dl').addEventListener('click', () => {
   if (!state) return;
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([report(state)], { type: 'text/markdown' })), download: 'receipts-report.md' });
-  a.click(); URL.revokeObjectURL(a.href);
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
 $('#copy').addEventListener('click', e => { if (state) { navigator.clipboard.writeText($('#summary').innerText.replace(/\n(?=\D)/g, ' ').replace(/\n/g, ' · ')); e.target.textContent = 'Copied'; } });

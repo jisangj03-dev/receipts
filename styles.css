@@ -46,6 +46,10 @@ a { color: inherit; text-underline-offset: 3px; }
 textarea { width: 100%; resize: vertical; border: 1.5px solid var(--line); border-radius: var(--r); background: var(--paper); padding: 12px 14px; font: 14.5px/1.5 var(--mono); color: var(--ink); }
 textarea:focus-visible, .btn:focus-visible, input:focus-visible + span { outline: 3px solid #f2c94c; outline-offset: 1px; border-color: var(--ink); }
 .toggle { grid-column: 1 / -1; display: flex; gap: 10px; align-items: flex-start; font-size: 15px; cursor: pointer; }
+.opts { grid-column: 1 / -1; font-size: 14px; color: var(--ink-2); }
+.opts summary { cursor: pointer; color: var(--mute); }
+.opts label { display: block; margin: 8px 0 6px; max-width: 70ch; }
+.opts input { font: 14px var(--mono); padding: 8px 10px; border: 1.5px solid var(--line); border-radius: var(--r); background: var(--paper); width: min(100%, 420px); }
 .toggle input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--ink); }
 .actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; }
 .btn { font: 700 15px var(--body); border: 1.5px solid var(--ink); background: var(--paper-2); color: var(--ink); border-radius: var(--r); padding: 11px 18px; cursor: pointer; transition: transform .12s ease, box-shadow .12s ease; }
@@ -81,6 +85,9 @@ textarea:focus-visible, .btn:focus-visible, input:focus-visible + span { outline
 .chip.bad { color: var(--bad); background: var(--bad-bg); } .chip.mute { color: var(--mute); background: var(--mute-bg); }
 .evidence { margin: 0; padding: 10px 14px; border-left: 3px solid var(--ink); background: var(--paper); font-size: 15px; color: var(--ink-2); }
 .evidence small { display: block; font: 12.5px var(--mono); color: var(--mute); margin-top: 6px; }
+.more { font-size: 14px; color: var(--ink-2); }
+.more summary { cursor: pointer; color: var(--mute); }
+.more p { margin: 6px 0 0; } .more small { font: 12px var(--mono); color: var(--mute); }
 .subnote { font-size: 13.5px; color: var(--mute); margin: 0; }
 
 /* receipt cards: torn bottom edge */

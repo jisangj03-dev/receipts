@@ -40,6 +40,9 @@ export function guessTitle(raw) {
               s.match(/(?:^|[.,]\s)(?:1[89]\d{2}|20\d{2})[a-z]?\.\s+(.+)/);
   if (apa) {
     const rest = apa[1];
+    // Harvard (UK): (2007) 'The power of feedback', Review of ... — closing quote must be followed by , or .
+    const qs = rest.match(/^[‘']\s*(.{8,}?)[’'](?=[,.](\s|$))/);
+    if (qs) return qs[1].trim();
     const end = rest.search(/\.(?=\s|$)(?![^“"]*[”"])/);
     const t = (end > 0 ? rest.slice(0, end) : rest).replace(/[“”"]/g, '').trim();
     if (tokens(t).length >= 2) return t;
@@ -84,13 +87,21 @@ export function parseReferences(text) {
   if (/^\s*\[\d+\]/m.test(t)) parts = t.split(/\n?\s*(?=\[\d+\]\s)/);
   else if (/^\s*\d+\.\s+\S/m.test(t) && (t.match(/^\s*\d+\.\s/gm) || []).length >= 2) parts = t.split(/\n\s*(?=\d+\.\s)/);
   else if (/\n\s*\n/.test(t)) parts = t.split(/\n\s*\n/);
-  else parts = t.split(/\n/);
+  else {
+    // One entry per line — but PDFs wrap long entries. A line with no year ("Review of
+    // Educational Research, 77(1), 81–112.") continues the entry above it.
+    parts = [];
+    for (const line of t.split(/\n/)) {
+      if (parts.length && line.trim() && !/\b(1[89]\d{2}|20\d{2})\b|n\.d\./.test(line)) parts[parts.length - 1] += ' ' + line;
+      else parts.push(line);
+    }
+  }
   return parts.map(p => p.replace(/\s*\n\s*/g, ' ').trim()).filter(p => p.length > 15).map((raw, i) => {
     const num = (raw.match(/^\s*\[(\d+)\]/) || raw.match(/^\s*(\d+)[.)]\s/) || [])[1];
     const doi = cleanDoi((raw.match(DOI_RE) || [])[1]);
     const ym = raw.match(/\((1[89]\d{2}|20\d{2})[a-z]?[^)]*\)/) || raw.match(YEAR_RE);
     return {
-      id: i + 1, num: num ? +num : i + 1, raw, doi,
+      id: i + 1, num: num ? +num : i + 1, numbered: !!num, raw, doi,
       year: ym ? +ym[1] : null,
       firstAuthor: guessFirstAuthor(raw),
       title: guessTitle(raw),
@@ -138,6 +149,16 @@ export function extractCitations(text) {
       }
       if (any) claim = claim.replace(m[0], '');
     }
+    // Vancouver: (1), (1-3), (2, 5). Only linked when the reference list is numbered.
+    for (const m of claim.matchAll(/\((\d{1,3}(?:\s*[-–,]\s*\d{1,3})*)\)/g)) {
+      for (const n of expandNums(m[1])) cites.push({ kind: 'num', n, paren: true });
+      claim = claim.replace(m[0], '');
+    }
+    // MLA: (Freeman et al. 8412), (Hattie and Timperley 81), (Okafor). No year inside.
+    for (const m of claim.matchAll(/\((?!(?:Table|Figure|Fig|Eq|Appendix|Chapter|Section|Study|Experiment|Phase|Step|Grade|Level|Version|Part|Box|Note)\b)(\p{Lu}[\p{L}'’\-]+)(?:\s+et al\.?|\s+(?:and|&)\s+\p{Lu}[\p{L}'’\-]+)?(\s+\d+(?:\s*[-–]\s*\d+)?)?\)/gu)) {
+      cites.push({ kind: 'a', author: m[1], page: !!m[2] });
+      claim = claim.replace(m[0], '');
+    }
     // Narrative: Smith (2020), Smith et al. (2020), Smith and Lee (2020)
     for (const m of sentence.matchAll(/(\p{Lu}[\p{L}'’\-]+)(?:\s+et al\.?|\s+(?:and|&)\s+\p{Lu}[\p{L}'’\-]+)?\s+\(((?:1[89]|20)\d{2})[a-z]?\)/gu)) {
       cites.push({ kind: 'ay', author: m[1], year: +m[2] });
@@ -156,14 +177,19 @@ export function linkCitations(claims, refs) {
     c.links = [];
     for (const ct of c.cites) {
       let ref = null, note = null;
-      if (ct.kind === 'num') ref = refs.find(r => r.num === ct.n);
-      else {
+      if (ct.kind === 'num') {
+        if (ct.paren && !refs.some(r => r.numbered)) continue; // "(2)" in prose, not a Vancouver citation
+        ref = refs.find(r => r.num === ct.n);
+      } else if (ct.kind === 'a') {
+        ref = refs.find(r => r.firstAuthor && norm(r.firstAuthor) === norm(ct.author)) || null;
+        if (!ref && !ct.page) continue; // "(NASA)" without a page number is not a citation
+      } else {
         const same = refs.filter(r => r.firstAuthor && norm(r.firstAuthor) === norm(ct.author));
         ref = same.find(r => r.year === ct.year) || null;
         if (!ref && same.length) { ref = same[0]; note = `In-text year ${ct.year} ≠ reference year ${same[0].year}`; }
       }
       if (ref) { used.add(ref.id); c.links.push({ ref: ref.id, note }); }
-      else dangling.push({ sentence: c.sentence, cite: ct.kind === 'num' ? `[${ct.n}]` : `${ct.author} ${ct.year}` });
+      else dangling.push({ sentence: c.sentence, cite: ct.kind === 'num' ? `[${ct.n}]` : ct.kind === 'a' ? ct.author : `${ct.author} ${ct.year}` });
     }
   }
   const unused = refs.filter(r => !used.has(r.id)).map(r => r.id);
@@ -197,11 +223,13 @@ function fromOpenAlex(w) {
 function fromCrossref(i) {
   const y = i.issued?.['date-parts']?.[0]?.[0] || i['published-print']?.['date-parts']?.[0]?.[0] || null;
   return {
-    source: 'Crossref', title: (i.title || [''])[0], year: y,
+    // Crossref keeps subtitles apart: "On the Dangers of Stochastic Parrots" + "Can Language Models Be Too Big?"
+    source: 'Crossref', title: [(i.title || [''])[0], (i.subtitle || [])[0]].filter(Boolean).join(': '), year: y,
     authors: (i.author || []).map(a => [a.given, a.family].filter(Boolean).join(' ') || a.name || '').filter(Boolean),
     doi: cleanDoi(i.DOI), venue: (i['container-title'] || [])[0] || null, type: i.type || null,
     abstract: i.abstract ? i.abstract.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : null,
     url: i.DOI ? 'https://doi.org/' + i.DOI : null, cited: i['is-referenced-by-count'] ?? null,
+    volume: i.volume || null, issue: i.issue || null, pages: i.page ? i.page.replace('-', '–') : null,
   };
 }
 
@@ -217,8 +245,11 @@ export function authorMatches(surname, authors) {
   return { first: fam[0] === s || all[0].includes(s), any: fam.includes(s) || all.some(t => t.includes(s)) };
 }
 
+// Main title = text before ": " (subtitles are often dropped in one record and kept in the other).
+const mainTitle = t => { const m = (t || '').split(/:\s/)[0]; return m !== t && tokens(m).length >= 3 ? m : null; };
 export function scoreCandidate(ref, c) {
-  const tSim = refTitleSim(ref, c.title);
+  const cm = mainTitle(c.title), rm = mainTitle(ref.title);
+  const tSim = Math.max(refTitleSim(ref, c.title), cm ? refTitleSim(ref, cm) : 0, rm ? titleSim(rm, c.title) : 0);
   const am = authorMatches(ref.firstAuthor, c.authors);
   const yOk = ref.year && c.year ? Math.abs(ref.year - c.year) <= 1 : null;
   // Notices (corrigenda, errata, replies) share the title of the paper they correct.
@@ -247,10 +278,12 @@ export async function checkReference(ref, fetchJson) {
   const doiCand = cands[0];
   const doiGood = doiCand && refTitleSim(ref, doiCand.title) >= 0.75;
   if (!doiGood) {
-    const q = (ref.titleShort || ref.title || ref.raw).replace(/[,:;|()]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
+    // Only title, first author and year go out; the rest of the entry and your text stay in the tab.
+    const q = (ref.titleShort || ref.title || '').replace(/[,:;|()]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
+    if (!q) return { verdict: 'error', label: 'No title found', why: 'Receipts could not find a title in this entry, so it did not search for it.' };
     const [oa, cr] = await Promise.all([
       safe(fetchJson, `${OA}?filter=title.search:${encodeURIComponent(q)}&per-page=5&sort=cited_by_count:desc&select=${OA_SEL}`),
-      safe(fetchJson, `${CR}?query.bibliographic=${encodeURIComponent(ref.raw.slice(0, 300))}&rows=5`),
+      safe(fetchJson, `${CR}?query.bibliographic=${encodeURIComponent([q, ref.firstAuthor, ref.year].filter(Boolean).join(' '))}&rows=5`),
     ]);
     if (oa?.results) cands.push(...oa.results.map(fromOpenAlex));
     if (cr?.message?.items) cands.push(...cr.message.items.map(fromCrossref));
@@ -264,12 +297,21 @@ export async function checkReference(ref, fetchJson) {
     if (oa?.abstract_inverted_index) best.c.abstract = invertedToText(oa.abstract_inverted_index);
   }
 
+  // A "corrected citation" needs volume, issue and pages; OpenAlex search results lack them.
+  const fill = async () => {
+    if (!best?.c.doi || best.c.volume) return;
+    const m = (await safe(fetchJson, `${CR}/${encodeURIComponent(best.c.doi)}`))?.message;
+    if (m) Object.assign(best.c, { volume: m.volume || null, issue: m.issue || null, pages: m.page ? m.page.replace('-', '–') : null, venue: best.c.venue || (m['container-title'] || [])[0] || null });
+  };
+
   if (ref.doi && doiStatus === 'missing') {
+    if (best && best.tSim >= 0.85) await fill();
     if (best && best.tSim >= 0.85) return { ...result, verdict: 'mismatch', label: 'Broken DOI', issues: [`The DOI ${ref.doi} does not resolve, but a paper with this title exists${best.c.doi ? ' (DOI ' + best.c.doi + ')' : ''}.`] };
     return { ...result, verdict: 'notfound', label: 'DOI does not exist', issues: [`The DOI ${ref.doi} is not registered, and no paper with this title was found.`] };
   }
   if (ref.doi && doiCand && !doiGood) {
     const issue = `The DOI ${ref.doi} belongs to a different work: “${doiCand.title}”.`;
+    if (best && best !== scored.find(s => s.c === doiCand) && best.tSim >= 0.85) await fill();
     if (best && best !== scored.find(s => s.c === doiCand) && best.tSim >= 0.85) return { ...result, verdict: 'mismatch', label: 'Wrong DOI', issues: [issue] };
     return { ...result, match: doiCand, verdict: 'notfound', label: 'DOI points elsewhere', issues: [issue + ' No paper with the cited title was found.'] };
   }
@@ -280,18 +322,27 @@ export async function checkReference(ref, fetchJson) {
     ? `${ref.firstAuthor} is an author, but not the first author (first author: ${best.c.authors[0]}).`
     : `No author named ${ref.firstAuthor} on this paper (authors: ${best.c.authors.slice(0, 3).join(', ')}${best.c.authors.length > 3 ? ', …' : ''}).`);
   if (best.yOk === false) issues.push(`Year cited as ${ref.year}, but the paper is from ${best.c.year}.`);
-  if (issues.length) return { ...result, verdict: 'mismatch', label: 'Real title, wrong details', issues };
+  if (issues.length) { await fill(); return { ...result, verdict: 'mismatch', label: 'Real title, wrong details', issues }; }
   return { ...result, verdict: 'verified', label: 'Verified', issues: [] };
 }
 
 // Combine NLI scores over evidence sentences into a claim verdict.
+// Cut-offs chosen on the SciFact train split (eval/run_scifact.mjs), never on its dev split:
+// a false "says otherwise" is the costly error, so it needs a confident, on-topic contradiction.
+export const CLAIM = { entail: 0.3, contra: 0.95, margin: 0.9, sim: 0.55 };
 export function claimVerdict(scores) {
-  // scores: [{entail, contra, neutral, sentence}]
+  // scores: [{entail, contra, neutral, sentence, sim}]
   if (!scores.length) return { verdict: 'noabstract', label: 'No abstract to check' };
   const e = scores.reduce((a, b) => (b.entail > a.entail ? b : a));
   const c = scores.reduce((a, b) => (b.contra > a.contra ? b : a));
-  if (e.entail >= 0.5 && e.entail >= c.contra) return { verdict: 'supported', label: 'Supported by abstract', evidence: e.sentence, p: e.entail };
-  if (c.contra >= 0.5) return { verdict: 'contradicted', label: 'Abstract says otherwise', evidence: c.sentence, p: c.contra };
+  if (e.entail >= CLAIM.entail && e.entail >= c.contra) return { verdict: 'supported', label: 'Supported by abstract', evidence: e.sentence, p: e.entail };
+  if (c.contra >= CLAIM.contra && c.contra - e.entail >= CLAIM.margin && (c.sim ?? 1) >= CLAIM.sim) {
+    // Among the passages the model reads as strongly contradicting, show the one closest to the claim.
+    const ev = scores.filter(s => s.contra >= CLAIM.contra && s.sim != null).reduce((a, b) => (!a || b.sim > a.sim ? b : a), null) || c;
+    return { verdict: 'contradicted', label: 'Abstract says otherwise', evidence: ev.sentence, p: ev.contra };
+  }
+  // Weaker contradictions are wrong too often to accuse; point at the passage instead.
+  if (c.contra >= 0.5) return { verdict: 'unclear', label: 'May disagree — read the passage', evidence: c.sentence, p: c.contra, maybe: true };
   return { verdict: 'unclear', label: 'Not stated in abstract', evidence: e.sentence, p: e.entail };
 }
 
@@ -301,13 +352,13 @@ export function splitAbstract(abs) {
 
 // Small NLI models misread numbers ("55% of A but 18% of B" → "contradicts 55% of A").
 // If every number in the claim appears together in one abstract sentence, never accuse:
-// downgrade "contradicted" to "unclear" and point the reader at that sentence.
+// downgrade "contradicted" (or "may disagree") to "unclear" and point the reader at that sentence.
 export function numbersIn(s) {
   return [...new Set((s.match(/(?<![A-Za-z\d.-])\d+(?:\.\d+)?/g) || []).filter(n => !/^(1[89]|20)\d{2}$/.test(n)))];
 }
 export function numberGuard(claim, v, sentences) {
   const nums = numbersIn(claim);
-  if (v.verdict !== 'contradicted' || !nums.length) return v;
+  if ((v.verdict !== 'contradicted' && !v.maybe) || !nums.length) return v;
   const hit = sentences.find(s => nums.every(n => new RegExp(`(^|[^\\d.])${n.replace('.', '\\.')}(?![\\d]|\\.\\d)`).test(s)));
   return hit ? { verdict: 'unclear', label: 'Numbers match — check wording', evidence: hit, p: v.p, numbersMatch: true } : v;
 }

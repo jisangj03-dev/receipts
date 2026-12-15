@@ -49,7 +49,7 @@ export async function createAI(T, { nli = MODELS.nli, emb = MODELS.emb, dtype = 
     const scored = premises.map((p, i) => ({ sentence: p, ...sc[i], sim: top[i]?.sim ?? top[0].sim }));
     // If no abstract sentence is even about the claim's topic, NLI scores are noise: don't accuse.
     const v = top[0].sim < TOPIC_MIN ? { verdict: 'unclear', label: 'Not discussed in abstract', evidence: top[0].s, p: 0, offTopic: true } : numberGuard(claim, claimVerdict(scored), sents);
-    return { ...v, top: scored.slice(0, 3).map(x => ({ sentence: x.sentence, sim: +x.sim.toFixed(2), entail: +x.entail.toFixed(2), contra: +x.contra.toFixed(2) })) };
+    return { ...v, raw: scored.map(x => ({ entail: x.entail, contra: x.contra, sim: x.sim })), top: scored.slice(0, 3).map(x => ({ sentence: x.sentence, sim: +x.sim.toFixed(2), entail: +x.entail.toFixed(2), contra: +x.contra.toFixed(2) })) };
   }
 
   return { checkClaim, nliScores };

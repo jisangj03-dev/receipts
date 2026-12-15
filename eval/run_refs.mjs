@@ -8,6 +8,8 @@ const cachePath = new URL('cache.json', here);
 const cache = fs.existsSync(cachePath) ? JSON.parse(fs.readFileSync(cachePath, 'utf8')) : {};
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function fetchJson(url) {
+  // NO_OA_SEARCH=1 simulates a used-up OpenAlex search budget (DOI lookups still work).
+  if (process.env.NO_OA_SEARCH && url.includes('api.openalex.org/works?')) throw new Error('HTTP 429');
   if (url in cache) return cache[url];
   await sleep(250);
   const r = await fetch(url, { headers: { 'User-Agent': 'Receipts-eval/1.0' } });
@@ -31,4 +33,4 @@ const summary = {
   wrongdoi_flagged: `${by('wrongdoi').filter(r => flagged(r.verdict)).length}/${by('wrongdoi').length}`,
 };
 console.log(summary);
-fs.writeFileSync(new URL('results_refs.json', here), JSON.stringify({ summary, rows }, null, 1));
+fs.writeFileSync(new URL(process.env.NO_OA_SEARCH ? 'results_refs_crossref_only.json' : 'results_refs.json', here), JSON.stringify({ summary, rows }, null, 1));

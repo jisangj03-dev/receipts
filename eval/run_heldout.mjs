@@ -1,7 +1,8 @@
 // Held-out check on references we did not write: a random Crossref sample of
 // journal articles, formatted as APA (no DOI, so the search path is tested),
-// plus "chimeras" made by giving each of 12 papers another paper's authors and a
-// year shifted by 3. Sample is frozen in heldout_sample.json for reproducibility.
+// plus 24 single-error "chimeras": 12 papers given another paper's authors (true year)
+// and 12 papers given a year shifted by 3 (true authors). One wrong detail each, which
+// is the hard case. Sample is frozen in heldout_sample.json for reproducibility.
 import fs from 'node:fs';
 import { parseReferences, checkReference } from '../core.js';
 const here = new URL('.', import.meta.url);
@@ -10,6 +11,8 @@ const cachePath = new URL('cache.json', here);
 const cache = fs.existsSync(cachePath) ? JSON.parse(fs.readFileSync(cachePath, 'utf8')) : {};
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function fetchJson(url) {
+  // NO_OA_SEARCH=1 simulates a used-up OpenAlex search budget (DOI lookups still work).
+  if (process.env.NO_OA_SEARCH && url.includes('api.openalex.org/works?')) throw new Error('HTTP 429');
   if (url in cache) return cache[url];
   await sleep(250);
   const r = await fetch(url, { headers: { 'User-Agent': 'Receipts-eval/1.0' } });
@@ -29,7 +32,8 @@ const ini = g => g.split(/[\s-]+/).filter(Boolean).map(x => x[0].toUpperCase() +
 const apa = (authors, year, s) => `${authors.map(a => `${a.family}, ${ini(a.given)}`.replace(/, $/, '')).join(', ')} (${year}). ${s.title}. ${s.venue}.`;
 const cases = [
   ...sample.map(s => ({ kind: 'real', raw: apa(s.authors, s.year, s) })),
-  ...sample.slice(0, 12).map((s, i) => { const o = sample[(i + 5) % sample.length]; return { kind: 'chimera', raw: apa(o.authors, s.year + 3, s) }; }),
+  ...sample.slice(0, 12).map((s, i) => { const o = sample[(i + 5) % sample.length]; return { kind: 'chimera_authors', raw: apa(o.authors, s.year, s) }; }),
+  ...sample.slice(12, 24).map(s => ({ kind: 'chimera_year', raw: apa(s.authors, s.year + 3, s) })),
 ];
 const rows = [];
 for (const c of cases) {
@@ -42,7 +46,8 @@ const by = k => rows.filter(r => r.kind === k);
 const summary = {
   real_verified: `${by('real').filter(r => r.verdict === 'verified').length}/${by('real').length}`,
   real_breakdown: Object.fromEntries([...new Set(by('real').map(r => r.verdict))].map(v => [v, by('real').filter(r => r.verdict === v).length])),
-  chimera_flagged: `${by('chimera').filter(r => r.verdict !== 'verified').length}/${by('chimera').length}`,
+  chimera_authors_flagged: `${by('chimera_authors').filter(r => r.verdict !== 'verified').length}/${by('chimera_authors').length}`,
+  chimera_year_flagged: `${by('chimera_year').filter(r => r.verdict !== 'verified').length}/${by('chimera_year').length}`,
 };
 console.log(summary);
-fs.writeFileSync(new URL('results_heldout.json', here), JSON.stringify({ summary, rows }, null, 1));
+fs.writeFileSync(new URL(process.env.NO_OA_SEARCH ? 'results_heldout_crossref_only.json' : 'results_heldout.json', here), JSON.stringify({ summary, rows }, null, 1));

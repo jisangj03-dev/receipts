@@ -1,15 +1,25 @@
 // Records the real OpenAlex/Crossref answers for the built-in sample into sample-cache.json,
 // so the demo works offline and does not spend the visitor's API quota.
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { parseReferences, extractCitations, linkCitations, checkReference } from '../core.js';
 import { SAMPLE_TEXT, SAMPLE_REFS } from '../sample.js';
 
 const cache = {};
+// Optional seed: an earlier sample-cache.json, so unchanged URLs are not fetched again.
+const seed = process.argv[2] ? JSON.parse(readFileSync(process.argv[2], 'utf8')) : {};
 async function fetchJson(url) {
+  if (url in seed) { cache[url] = seed[url]; return seed[url]; }
   const r = await fetch(url, { headers: { 'User-Agent': 'receipts-demo (citation checker)' } });
   const j = r.status === 404 ? { __status: 404 } : r.ok ? await r.json() : null;
   if (!j) throw new Error('HTTP ' + r.status);
-  cache[url] = j; return j;
+  cache[url] = url.includes('api.crossref.org') ? slim(j) : j; return j;
+}
+// Keep only the Crossref fields core.js reads (the full records carry long reference lists).
+const KEEP = ['title', 'subtitle', 'issued', 'published-print', 'author', 'DOI', 'container-title', 'type', 'abstract', 'is-referenced-by-count', 'volume', 'issue', 'page'];
+const pick = i => Object.fromEntries(KEEP.filter(k => k in i).map(k => [k, i[k]]));
+function slim(j) {
+  if (!j?.message) return j;
+  return { message: j.message.items ? { items: j.message.items.map(pick) } : pick(j.message) };
 }
 const refs = parseReferences(SAMPLE_REFS);
 const claims = extractCitations(SAMPLE_TEXT);

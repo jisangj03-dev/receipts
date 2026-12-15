@@ -25,3 +25,68 @@ const all = [...refs, ...apa.map((r,i)=>({...r,id:10+i,num:10+i}))];
 const L = linkCitations(cl, all);
 console.log(JSON.stringify(L));
 console.log('parse ok');
+
+// ---- added 12/16: every pattern the matcher or parser once got wrong ----
+import { shortTitle, titleSim, scoreCandidate, claimVerdict, numberGuard, numbersIn } from '../core.js';
+// MLA in-text: author + page, no year
+const mla = extractCitations('Active learning cuts failure rates (Freeman et al. 8412). Feedback is powerful (Hattie and Timperley 81). See the results (Table 2). The agency agreed (NASA).');
+assert.deepEqual(mla.map(c => c.cites.map(x => x.author)), [['Freeman'], ['Hattie'], ['NASA']]);
+// "(Table 2)" is skipped; "(NASA)" has no page number, so it is never flagged when no reference matches
+const mlaRefs = parseReferences(`Freeman, Scott, et al. "Active Learning Increases Student Performance in Science, Engineering, and Mathematics." PNAS, vol. 111, no. 23, 2014, pp. 8410-15.
+Hattie, John, and Helen Timperley. "The Power of Feedback." Review of Educational Research, vol. 77, no. 1, 2007, pp. 81-112.`).map((r, i) => ({ ...r, id: i }));
+const mlaLink = linkCitations(mla, mlaRefs);
+assert.deepEqual(mlaLink.dangling, []); assert.deepEqual(mlaLink.unused, []);
+assert.equal(mlaRefs[0].title, 'Active Learning Increases Student Performance in Science, Engineering, and Mathematics');
+// Vancouver in-text: (1), (1-2); "(2)" in prose is ignored when the list is not numbered
+const van = extractCitations('Deep nets learn representations (1). Both effects replicate (1-2).');
+const vanRefs = parseReferences(`1. LeCun Y, Bengio Y, Hinton G. Deep learning. Nature. 2015;521(7553):436-44.
+2. Hattie J, Timperley H. The power of feedback. Rev Educ Res. 2007;77(1):81-112.`).map((r, i) => ({ ...r, id: i }));
+assert.deepEqual(van.map(c => c.cites.map(x => x.n)), [[1], [1, 2]]);
+assert.deepEqual(linkCitations(van, vanRefs), { dangling: [], unused: [] });
+assert.deepEqual(linkCitations(extractCitations('There are two groups (2).'), apa.map((r, i) => ({ ...r, id: i }))).dangling, []);
+// In-text year that disagrees with the reference year
+const yr = extractCitations('Feedback matters (Hattie & Timperley, 2009).');
+linkCitations(yr, apa.map((r, i) => ({ ...r, id: i })));
+assert.match(yr[0].links[0].note, /2009 ≠ reference year 2007/);
+// Dangling: cited but not in the list
+assert.deepEqual(linkCitations(extractCitations('Tutors double speed (Okafor, 2022).'), apa.map((r, i) => ({ ...r, id: i }))).dangling.map(d => d.cite), ['Okafor 2022']);
+// Titles cut at a question mark, HTML tags in index titles
+assert.equal(shortTitle('Does feedback help? A meta-analysis of classroom studies'), 'Does feedback help?');
+assert.equal(titleSim('Deep learning', '<i>Deep</i> learning'), 1);
+// Corrections and errata share the title of the paper they correct: they must lose
+const ref = { title: 'Deep learning', firstAuthor: 'LeCun', year: 2015 };
+const real = scoreCandidate(ref, { title: 'Deep learning', authors: ['Yann LeCun'], year: 2015, cited: 50000 });
+const fix = scoreCandidate(ref, { title: 'Correction: Deep learning', authors: ['Yann LeCun'], year: 2015, cited: 0 });
+assert.ok(real.score > fix.score + 0.3);
+// Claim verdicts and the numbers guard
+assert.equal(claimVerdict([]).verdict, 'noabstract');
+assert.equal(claimVerdict([{ entail: 0.9, contra: 0.05, sentence: 'a' }]).verdict, 'supported');
+assert.equal(claimVerdict([{ entail: 0.01, contra: 0.98, sentence: 'b', sim: 0.7 }]).verdict, 'contradicted');
+assert.equal(claimVerdict([{ entail: 0.1, contra: 0.8, sentence: 'b' }]).label, 'May disagree — read the passage');
+assert.equal(claimVerdict([{ entail: 0.01, contra: 0.98, sentence: 'b', sim: 0.4 }]).verdict, 'unclear');
+assert.equal(claimVerdict([{ entail: 0.2, contra: 0.3, sentence: 'c' }]).verdict, 'unclear');
+assert.deepEqual(numbersIn('In 2023, GPT-4 made 18% errors versus 55%.'), ['18', '55']);
+const sents = ['Of the citations, 55% (GPT-3.5) and 18% (GPT-4) were fabricated.'];
+assert.equal(numberGuard('GPT-3.5 fabricated 55% of citations.', { verdict: 'contradicted', p: 0.9 }, sents).verdict, 'unclear');
+assert.equal(numberGuard('GPT-3.5 fabricated 55% of citations.', { verdict: 'unclear', maybe: true, p: 0.7 }, sents).label, 'Numbers match — check wording');
+assert.equal(numberGuard('GPT-3.5 fabricated 70% of citations.', { verdict: 'contradicted', p: 0.9 }, sents).verdict, 'contradicted');
+assert.equal(numberGuard('GPT-4 produced no fabricated citations.', { verdict: 'contradicted', p: 0.9 }, sents).verdict, 'contradicted');
+console.log('extended ok');
+// Subtitles: one record keeps them, the other drops them
+assert.ok(scoreCandidate({ title: 'On the Dangers of Stochastic Parrots' }, { title: 'On the Dangers of Stochastic Parrots: Can Language Models Be Too Big?', authors: [] }).tSim === 1);
+assert.ok(scoreCandidate({ title: 'On the Dangers of Stochastic Parrots: Can Language Models Be Too Big?' }, { title: 'On the Dangers of Stochastic Parrots', authors: [] }).tSim === 1);
+console.log('subtitle ok');
+// Harvard (UK) single-quoted titles, including an apostrophe inside the title
+const hv = parseReferences(`Hattie, J. and Timperley, H. (2007) 'The power of feedback', Review of Educational Research, 77(1), pp. 81-112.
+Mueller, P.A. and Oppenheimer, D.M. (2014) 'The pen is mightier than the keyboard: advantages of longhand over laptop note taking', Psychological Science, 25(6), pp. 1159-1168.
+Smith, A. (2019) 'Children's reading at home', Literacy, 53(2), pp. 1-9.`);
+assert.deepEqual(hv.map(r => r.title), ['The power of feedback', 'The pen is mightier than the keyboard: advantages of longhand over laptop note taking', "Children's reading at home"]);
+// Entries wrapped across lines (copied from a PDF)
+const wrapped = parseReferences(`Hattie, J., & Timperley, H. (2007). The power of feedback.
+Review of Educational Research, 77(1), 81–112.
+LeCun, Y., Bengio, Y., & Hinton, G. (2015). Deep learning. Nature,
+521(7553), 436–444.`);
+assert.equal(wrapped.length, 2); assert.equal(wrapped[1].title, 'Deep learning');
+// "(2)" in prose is not a citation when the reference list is not numbered
+assert.deepEqual(linkCitations(extractCitations('There are two groups (2).'), apa.map((r, i) => ({ ...r, id: i }))), { dangling: [], unused: [0, 1] });
+console.log('harvard/wrap ok');
