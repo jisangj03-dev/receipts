@@ -21,7 +21,8 @@ for (const c of jsonl(`claims_${split}.jsonl`)) for (const id of c.cited_doc_ids
   const expect = !ev ? 'unclear' : ev[0].label === 'SUPPORT' ? 'supported' : 'contradicted';
   pairs.push({ id: c.id, doc: id, claim: c.claim, expect });
 }
-const ai = await createAI(T, process.env.TOPK ? { topK: +process.env.TOPK } : {}); // TOPK=n to compare settings on train
+// TOPK=n or NLI=<model id> compare settings on train; their results get their own file name.
+const ai = await createAI(T, { ...(process.env.TOPK ? { topK: +process.env.TOPK } : {}), ...(process.env.NLI ? { nli: process.env.NLI } : {}) });
 const K = ['supported', 'contradicted', 'unclear'];
 const cm = Object.fromEntries(K.map(e => [e, Object.fromEntries(K.map(g => [g, 0]))]));
 const t0 = Date.now();
@@ -32,7 +33,7 @@ for (const [i, p] of pairs.entries()) {
 }
 const n = k => K.reduce((a, e) => a + cm[e][k], 0);
 const summary = {
-  model: MODELS.nli, top_k: process.env.TOPK ? +process.env.TOPK : TOP_K, pairs: pairs.length, sec_per_pair: ((Date.now() - t0) / pairs.length / 1000).toFixed(2),
+  model: process.env.NLI || MODELS.nli, top_k: process.env.TOPK ? +process.env.TOPK : TOP_K, pairs: pairs.length, sec_per_pair: ((Date.now() - t0) / pairs.length / 1000).toFixed(2),
   confusion_rows_expected_cols_got: cm,
   accuracy: `${K.reduce((a, k) => a + cm[k][k], 0)}/${pairs.length}`,
   contradicted_precision: `${cm.contradicted.contradicted}/${n('contradicted')}`,
@@ -41,4 +42,4 @@ const summary = {
   real_support_wrongly_contradicted: `${cm.supported.contradicted}/${K.reduce((a, g) => a + cm.supported[g], 0)}`,
 };
 console.log(JSON.stringify(summary, null, 1));
-fs.writeFileSync(new URL(`results_scifact_${split}.json`, import.meta.url), JSON.stringify({ summary, rows: pairs.map(({ id, doc, expect, got, raw, off, num, nh, maybe }) => ({ id, doc, expect, got, off, num, nh, maybe, raw: raw?.map(x => ({ e: +x.entail.toFixed(6), c: +x.contra.toFixed(6), s: +x.sim.toFixed(6) })) })) }, null, 1));
+fs.writeFileSync(new URL(`results_scifact_${split}${process.env.TOPK ? "_k" + process.env.TOPK : ""}${process.env.NLI ? "_" + process.env.NLI.split("/").pop() : ""}.json`, import.meta.url), JSON.stringify({ summary, rows: pairs.map(({ id, doc, expect, got, raw, off, num, nh, maybe }) => ({ id, doc, expect, got, off, num, nh, maybe, raw: raw?.map(x => ({ e: +x.entail.toFixed(6), c: +x.contra.toFixed(6), s: +x.sim.toFixed(6) })) })) }, null, 1));
