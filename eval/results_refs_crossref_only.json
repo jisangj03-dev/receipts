@@ -3,7 +3,8 @@
   "real_verified": "18/20",
   "chimera_flagged": "10/10",
   "fabricated_flagged": "10/10",
-  "wrongdoi_flagged": "3/3"
+  "wrongdoi_flagged": "3/3",
+  "lookup_failed": 0
  },
  "rows": [
   {
@@ -37,7 +38,7 @@
    "title": "Attention is all you need",
    "match": "Attention Is All You Need",
    "issues": [
-    "Year cited as 2017, but the paper is from 2025."
+    "Year cited as 2017, but the record found is from 2025 (if it is a reprint or later edition, your year may be right)."
    ]
   },
   {
@@ -162,12 +163,11 @@
   },
   {
    "kind": "real",
-   "verdict": "partial",
-   "label": "Close, not exact",
+   "verdict": "notfound",
+   "label": "Not in Crossref",
    "title": "Highly accurate protein structure prediction with AlphaFold",
-   "match": "Faculty Opinions recommendation of Highly accurate protein structure prediction with AlphaFold.",
    "issues": [
-    "Closest real title: “Faculty Opinions recommendation of Highly accurate protein structure prediction with AlphaFold.” (80% word overlap)."
+    "OpenAlex could not be searched just now, and Crossref has no work with this title. Conference papers, preprints and books are often only in OpenAlex, so retry later (or add a free OpenAlex key) before treating this as fabricated."
    ]
   },
   {
@@ -178,7 +178,7 @@
    "match": "Deep learning",
    "issues": [
     "Hinton is an author, but not the first author (first author: Yann LeCun).",
-    "Year cited as 2012, but the paper is from 2015."
+    "Year cited as 2012, but the record found is from 2015."
    ]
   },
   {
@@ -189,18 +189,17 @@
    "match": "The Power of Feedback",
    "issues": [
     "Timperley is an author, but not the first author (first author: John Hattie).",
-    "Year cited as 2011, but the paper is from 2007."
+    "Year cited as 2011, but the record found is from 2007."
    ]
   },
   {
    "kind": "chimera",
-   "verdict": "mismatch",
-   "label": "Real title, wrong details",
+   "verdict": "otherwork",
+   "label": "Same title, different work?",
    "title": "Attention is all you need",
    "match": "Is Attention All You Need?",
    "issues": [
-    "No author named Smith on this paper (authors: Patrick Mineault).",
-    "Year cited as 2017, but the paper is from 2025."
+    "The only record with this title is by Patrick Mineault (2025), not Smith (2017). Either your entry has the wrong authors and year, or that record is a different work with the same title (a review, reprint or namesake), and the work you cited is not indexed. Check before changing your citation."
    ]
   },
   {
@@ -211,7 +210,7 @@
    "match": "Prospect Theory: An Analysis of Decision under Risk",
    "issues": [
     "Tversky is an author, but not the first author (first author: Daniel Kahneman).",
-    "Year cited as 1985, but the paper is from 1979."
+    "Year cited as 1985, but the record found is from 1979."
    ]
   },
   {
@@ -222,18 +221,17 @@
    "match": "Assessment and Classroom Learning",
    "issues": [
     "Wiliam is an author, but not the first author (first author: Paul Black).",
-    "Year cited as 2005, but the paper is from 1998."
+    "Year cited as 2005, but the record found is from 1998."
    ]
   },
   {
    "kind": "chimera",
-   "verdict": "mismatch",
-   "label": "Real title, wrong details",
+   "verdict": "otherwork",
+   "label": "Same title, different work?",
    "title": "Active learning increases student performance in science, engineering, and mathematics",
    "match": "Active learning increases student performance in science, engineering, and mathematics",
    "issues": [
-    "No author named Johnson on this paper (authors: Scott Freeman, Sarah L. Eddy, Miles McDonough, …).",
-    "Year cited as 2019, but the paper is from 2014."
+    "The only record with this title is by Scott Freeman, Sarah L. Eddy, Miles McDonough, … (2014), not Johnson (2019). Either your entry has the wrong authors and year, or that record is a different work with the same title (a review, reprint or namesake), and the work you cited is not indexed. Check before changing your citation."
    ]
   },
   {
@@ -244,7 +242,7 @@
    "match": "On the Dangers of Stochastic Parrots: Can Language Models Be Too Big? 🦜",
    "issues": [
     "Gebru is an author, but not the first author (first author: Emily M. Bender).",
-    "Year cited as 2019, but the paper is from 2021."
+    "Year cited as 2019, but the record found is from 2021."
    ]
   },
   {
@@ -255,7 +253,7 @@
    "match": "Test-Enhanced Learning: Taking Memory Tests Improves Long-Term Retention",
    "issues": [
     "Karpicke is an author, but not the first author (first author: Henry L. Roediger).",
-    "Year cited as 2011, but the paper is from 2006."
+    "Year cited as 2011, but the record found is from 2006."
    ]
   },
   {
@@ -266,7 +264,7 @@
    "match": "Improving Students’ Learning With Effective Learning Techniques: Promising Directions From Cognitive and Educational Psychology",
    "issues": [
     "Willingham is an author, but not the first author (first author: John Dunlosky).",
-    "Year cited as 2009, but the paper is from 2013."
+    "Year cited as 2009, but the record found is from 2013."
    ]
   },
   {
@@ -277,57 +275,57 @@
    "match": "The Pen Is Mightier Than the Keyboard: Advantages of Longhand Over Laptop Note Taking",
    "issues": [
     "Oppenheimer is an author, but not the first author (first author: Pam A. Mueller).",
-    "Year cited as 2018, but the paper is from 2014."
+    "Year cited as 2018, but the record found is from 2014."
    ]
   },
   {
    "kind": "fabricated",
    "verdict": "notfound",
-   "label": "No matching record",
+   "label": "Not in Crossref",
    "title": "Adaptive feedback loops in AI-assisted undergraduate writing: A longitudinal study of 40 classrooms",
    "match": "Using automated written corrective feedback in the writing classrooms: effects on L2 writing accuracy",
    "issues": [
-    "No indexed work matches this title. It may be fabricated — or a book chapter, thesis or very new paper that OpenAlex and Crossref do not index yet."
+    "OpenAlex could not be searched just now, and Crossref has no work with this title. Conference papers, preprints and books are often only in OpenAlex, so retry later (or add a free OpenAlex key) before treating this as fabricated."
    ]
   },
   {
    "kind": "fabricated",
    "verdict": "notfound",
-   "label": "No matching record",
+   "label": "Not in Crossref",
    "title": "Retrieval cues and quiz frequency predict semester-long retention in first-year chemistry",
    "match": "Improving First-Semester General Chemistry Student Success Through Retrieval Practice",
    "issues": [
-    "No indexed work matches this title. It may be fabricated — or a book chapter, thesis or very new paper that OpenAlex and Crossref do not index yet."
+    "OpenAlex could not be searched just now, and Crossref has no work with this title. Conference papers, preprints and books are often only in OpenAlex, so retry later (or add a free OpenAlex key) before treating this as fabricated."
    ]
   },
   {
    "kind": "fabricated",
    "verdict": "notfound",
-   "label": "No matching record",
+   "label": "Not in Crossref",
    "title": "The cognitive cost of tab switching during online lectures: Evidence from eye tracking",
    "match": "Cognitive Load during Eye-typing",
    "issues": [
-    "No indexed work matches this title. It may be fabricated — or a book chapter, thesis or very new paper that OpenAlex and Crossref do not index yet."
+    "OpenAlex could not be searched just now, and Crossref has no work with this title. Conference papers, preprints and books are often only in OpenAlex, so retry later (or add a free OpenAlex key) before treating this as fabricated."
    ]
   },
   {
    "kind": "fabricated",
    "verdict": "notfound",
-   "label": "No matching record",
+   "label": "Not in Crossref",
    "title": "Large language models reduce citation accuracy in graduate theses: A randomized audit",
    "match": "Artificial Intelligence, Large Language Models, and Large Vision Models in Education",
    "issues": [
-    "No indexed work matches this title. It may be fabricated — or a book chapter, thesis or very new paper that OpenAlex and Crossref do not index yet."
+    "OpenAlex could not be searched just now, and Crossref has no work with this title. Conference papers, preprints and books are often only in OpenAlex, so retry later (or add a free OpenAlex key) before treating this as fabricated."
    ]
   },
   {
    "kind": "fabricated",
    "verdict": "notfound",
-   "label": "No matching record",
+   "label": "Not in Crossref",
    "title": "Gamified spaced repetition improves vocabulary acquisition among rural secondary students in Kenya",
    "match": "Vocabulary Kingdom: gamified EAP vocabulary acquisition using blended learning",
    "issues": [
-    "No indexed work matches this title. It may be fabricated — or a book chapter, thesis or very new paper that OpenAlex and Crossref do not index yet."
+    "OpenAlex could not be searched just now, and Crossref has no work with this title. Conference papers, preprints and books are often only in OpenAlex, so retry later (or add a free OpenAlex key) before treating this as fabricated."
    ]
   },
   {
@@ -343,37 +341,41 @@
   {
    "kind": "fabricated",
    "verdict": "notfound",
-   "label": "No matching record",
+   "label": "Not in Crossref",
    "title": "Hallucinated references as a marker of unsupervised chatbot use in undergraduate essays",
    "match": "Sharp increase in hallucinated references",
    "issues": [
-    "No indexed work matches this title. It may be fabricated — or a book chapter, thesis or very new paper that OpenAlex and Crossref do not index yet."
+    "OpenAlex could not be searched just now, and Crossref has no work with this title. Conference papers, preprints and books are often only in OpenAlex, so retry later (or add a free OpenAlex key) before treating this as fabricated."
    ]
   },
   {
    "kind": "fabricated",
-   "verdict": "error",
-   "label": "Lookup failed",
-   "title": "Sleep regularity, not duration, predicts exam performance in engineering students"
+   "verdict": "notfound",
+   "label": "Not in Crossref",
+   "title": "Sleep regularity, not duration, predicts exam performance in engineering students",
+   "match": "Sleep duration regularity, but not sleep duration, is associated with microvascular function in college students",
+   "issues": [
+    "OpenAlex could not be searched just now, and Crossref has no work with this title. Conference papers, preprints and books are often only in OpenAlex, so retry later (or add a free OpenAlex key) before treating this as fabricated."
+   ]
   },
   {
    "kind": "fabricated",
    "verdict": "notfound",
-   "label": "No matching record",
+   "label": "Not in Crossref",
    "title": "Teacher trust in automated essay scoring across five West African countries",
    "match": "Building an Automated Essay Scoring System",
    "issues": [
-    "No indexed work matches this title. It may be fabricated — or a book chapter, thesis or very new paper that OpenAlex and Crossref do not index yet."
+    "OpenAlex could not be searched just now, and Crossref has no work with this title. Conference papers, preprints and books are often only in OpenAlex, so retry later (or add a free OpenAlex key) before treating this as fabricated."
    ]
   },
   {
    "kind": "fabricated",
    "verdict": "notfound",
-   "label": "No matching record",
+   "label": "Not in Crossref",
    "title": "Microcredential stacking and wage returns for adult learners in Sweden",
    "match": "",
    "issues": [
-    "No indexed work matches this title. It may be fabricated — or a book chapter, thesis or very new paper that OpenAlex and Crossref do not index yet."
+    "OpenAlex could not be searched just now, and Crossref has no work with this title. Conference papers, preprints and books are often only in OpenAlex, so retry later (or add a free OpenAlex key) before treating this as fabricated."
    ]
   },
   {

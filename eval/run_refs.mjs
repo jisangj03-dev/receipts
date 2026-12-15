@@ -1,5 +1,5 @@
-// Reproducible benchmark for the reference checker. Responses are cached in
-// eval/cache.json so re-runs are offline and do not spend API quota.
+// Benchmark for the reference checker. Responses are cached in eval/cache.json (committed, minus
+// publisher abstracts) so re-runs are offline; a URL not in the cache is fetched live.
 import fs from 'node:fs';
 import { parseReferences, checkReference } from '../core.js';
 const here = new URL('.', import.meta.url);
@@ -23,14 +23,18 @@ for (const it of ds.items) {
   rows.push({ kind: it.kind, verdict: res.verdict, label: res.label, title: ref.title, match: res.match?.title, issues: res.issues });
   console.log(it.kind.padEnd(10), res.verdict.padEnd(9), '|', ref.title?.slice(0, 50), '→', (res.match?.title || '').slice(0, 50), res.issues?.length ? '| ' + res.issues[0].slice(0, 90) : '');
 }
+// Publisher abstracts in Crossref records are not ours to redistribute; reference checks do not need them.
+for (const v of Object.values(cache)) { if (v?.message?.abstract) delete v.message.abstract; for (const i of v?.message?.items || []) delete i.abstract; }
 fs.writeFileSync(cachePath, JSON.stringify(cache));
-const flagged = v => v !== 'verified';
+// A lookup that failed ("error") is not a catch: it is counted apart and never as correct.
+const flagged = v => !['verified', 'error', 'web'].includes(v);
 const by = k => rows.filter(r => r.kind === k);
 const summary = {
   real_verified: `${by('real').filter(r => r.verdict === 'verified').length}/${by('real').length}`,
   chimera_flagged: `${by('chimera').filter(r => flagged(r.verdict)).length}/${by('chimera').length}`,
   fabricated_flagged: `${by('fabricated').filter(r => flagged(r.verdict)).length}/${by('fabricated').length}`,
   wrongdoi_flagged: `${by('wrongdoi').filter(r => flagged(r.verdict)).length}/${by('wrongdoi').length}`,
+  lookup_failed: rows.filter(r => r.verdict === 'error').length,
 };
 console.log(summary);
 fs.writeFileSync(new URL(process.env.NO_OA_SEARCH ? 'results_refs_crossref_only.json' : 'results_refs.json', here), JSON.stringify({ summary, rows }, null, 1));

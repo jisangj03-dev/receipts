@@ -24,7 +24,7 @@ if (fs.existsSync(samplePath)) sample = JSON.parse(fs.readFileSync(samplePath, '
 else {
   const r = await fetch('https://api.crossref.org/works?sample=60&filter=type:journal-article,from-pub-date:1990,until-pub-date:2024');
   const items = (await r.json()).message.items.filter(i => i.title?.[0] && i.title[0].split(' ').length >= 4 && i.author?.[0]?.family && /^[A-Za-z]/.test(i.title[0]) && i.issued?.['date-parts']?.[0]?.[0]);
-  sample = items.slice(0, 24).map(i => ({ title: i.title[0].replace(/<[^>]+>/g, ''), year: i.issued['date-parts'][0][0],
+  sample = items.slice(0, 24).map(i => ({ title: i.title[0].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(), year: i.issued['date-parts'][0][0],
     authors: i.author.filter(a => a.family).slice(0, 3).map(a => ({ family: a.family, given: a.given || '' })), venue: (i['container-title'] || [''])[0], doi: i.DOI }));
   fs.writeFileSync(samplePath, JSON.stringify(sample, null, 1));
 }
@@ -41,13 +41,18 @@ for (const c of cases) {
   const res = await checkReference(ref, fetchJson);
   rows.push({ ...c, verdict: res.verdict, match: res.match?.title, issues: res.issues });
 }
+// Publisher abstracts in Crossref records are not ours to redistribute; reference checks do not need them.
+for (const v of Object.values(cache)) { if (v?.message?.abstract) delete v.message.abstract; for (const i of v?.message?.items || []) delete i.abstract; }
 fs.writeFileSync(cachePath, JSON.stringify(cache));
 const by = k => rows.filter(r => r.kind === k);
+const flagged = v => !['verified', 'error', 'web'].includes(v); // a failed lookup is never counted as a catch
 const summary = {
   real_verified: `${by('real').filter(r => r.verdict === 'verified').length}/${by('real').length}`,
   real_breakdown: Object.fromEntries([...new Set(by('real').map(r => r.verdict))].map(v => [v, by('real').filter(r => r.verdict === v).length])),
-  chimera_authors_flagged: `${by('chimera_authors').filter(r => r.verdict !== 'verified').length}/${by('chimera_authors').length}`,
-  chimera_year_flagged: `${by('chimera_year').filter(r => r.verdict !== 'verified').length}/${by('chimera_year').length}`,
+  chimera_authors_flagged: `${by('chimera_authors').filter(r => flagged(r.verdict)).length}/${by('chimera_authors').length}`,
+  chimera_year_flagged: `${by('chimera_year').filter(r => flagged(r.verdict)).length}/${by('chimera_year').length}`,
+  chimera_breakdown: Object.fromEntries([...new Set(by('chimera_authors').concat(by('chimera_year')).map(r => r.verdict))].map(v => [v, rows.filter(r => r.kind.startsWith('chimera') && r.verdict === v).length])),
+  lookup_failed: rows.filter(r => r.verdict === 'error').length,
 };
 console.log(summary);
 fs.writeFileSync(new URL(process.env.NO_OA_SEARCH ? 'results_heldout_crossref_only.json' : 'results_heldout.json', here), JSON.stringify({ summary, rows }, null, 1));
