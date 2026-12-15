@@ -90,3 +90,32 @@ assert.equal(wrapped.length, 2); assert.equal(wrapped[1].title, 'Deep learning')
 // "(2)" in prose is not a citation when the reference list is not numbered
 assert.deepEqual(linkCitations(extractCitations('There are two groups (2).'), apa.map((r, i) => ({ ...r, id: i }))), { dangling: [], unused: [0, 1] });
 console.log('harvard/wrap ok');
+
+// ---- checkReference with saved-style responses (offline) ----
+import { checkReference, splitSentences } from '../core.js';
+const cr = items => ({ message: { items } });
+const item = (title, family, year, extra = {}) => ({ title: [title], author: [{ given: 'A.', family }], issued: { 'date-parts': [[year]] }, DOI: '10.1/' + family, ...extra });
+const fake = (oa, crossref) => async url => url.includes('api.openalex.org/works?') ? (oa instanceof Error ? (() => { throw oa; })() : oa) : crossref;
+const one = raw => parseReferences(raw)[0];
+// Same title, none of the cited authors, other year: a namesake, not a correction
+let r = await checkReference(one('Brown, T. (2020). Language models are few-shot learners. NeurIPS.'), fake({ results: [] }, cr([item('Language Models are Few-Shot Learners', 'Malakar', 2026)])));
+assert.equal(r.verdict, 'otherwork');
+// Real title, wrong year, right author: still a correction
+r = await checkReference(one('Hochreiter, S. (1995). Long short-term memory. Neural Computation.'), fake({ results: [] }, cr([item('Long Short-Term Memory', 'Hochreiter', 1997)])));
+assert.equal(r.verdict, 'mismatch');
+// Retracted paper (Crossref "updated-by" retraction, "RETRACTED:" title prefix)
+r = await checkReference(one('Wakefield, A. (1998). Ileal-lymphoid-nodular hyperplasia, non-specific colitis, and pervasive developmental disorder in children. The Lancet.'),
+  fake({ results: [] }, cr([item('RETRACTED: Ileal-lymphoid-nodular hyperplasia, non-specific colitis, and pervasive developmental disorder in children', 'Wakefield', 1998, { 'updated-by': [{ type: 'retraction' }] })])));
+assert.equal(r.verdict, 'retracted');
+// A book review is never taken as the book
+r = await checkReference(one('Kahneman, D. (2011). Thinking, fast and slow. Farrar, Straus and Giroux.'), fake({ results: [] }, cr([item('Kahneman, D., Thinking, Fast and Slow', 'Galli', 2012)])));
+assert.equal(r.verdict, 'notfound');
+// OpenAlex unreachable and nothing in Crossref: say so, don't call it fabricated
+r = await checkReference(one('Kingma, D. (2015). Adam: A method for stochastic optimization. ICLR.'), fake(new Error('HTTP 429'), cr([])));
+assert.equal(r.label, 'Not in Crossref');
+// Network down everywhere: a failed lookup, never a verdict
+r = await checkReference(one('Smith, J. (2020). A study of things that matter. Journal.'), async () => { throw new Error('offline'); });
+assert.equal(r.verdict, 'error');
+// A sentence that starts in lower case after a citation is still a new sentence
+assert.equal(splitSentences('Fast thinking misleads (Kahneman, 2011). t-SNE maps high-dimensional data (van der Maaten & Hinton, 2008).').length, 2);
+console.log('checkReference ok');

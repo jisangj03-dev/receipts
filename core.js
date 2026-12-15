@@ -43,7 +43,7 @@ export function guessTitle(raw) {
     // Harvard (UK): (2007) 'The power of feedback', Review of ... — closing quote must be followed by , or .
     const qs = rest.match(/^[‘']\s*(.{8,}?)[’'](?=[,.](\s|$))/);
     if (qs) return qs[1].trim();
-    const end = rest.search(/\.(?=\s|$)(?![^“"]*[”"])/);
+    const end = rest.search(/(?<![A-Z]\.[A-Z])\.(?=\s|$)(?![^“"]*[”"])/); // not the "S." of "U.S." 
     const t = (end > 0 ? rest.slice(0, end) : rest).replace(/[“”"]/g, '').trim();
     if (tokens(t).length >= 2) return t;
   }
@@ -117,7 +117,7 @@ export function splitSentences(text) {
   if (!t) return [];
   const protectedT = t.replace(/\bet al\./g, 'et al․').replace(/\b(e\.g|i\.e|cf|vs|Fig|Eq|No|pp)\./g, '$1․')
     .replace(/\b([A-Z])\.(?=\s?[A-Z])/g, '$1․');
-  return protectedT.split(/(?<=[.!?])\s+(?=[A-Z“"(\[])/).map(s => s.replace(/․/g, '.').trim()).filter(Boolean);
+  return protectedT.split(/(?<=[.!?])\s+(?=[A-Z“"(\[])|(?<=[)\]][.!?])\s+(?=[a-z0-9])/).map(s => s.replace(/․/g, '.').trim()).filter(Boolean);
 }
 
 function expandNums(s) {
@@ -198,7 +198,7 @@ export function linkCitations(claims, refs) {
 
 // ---- lookups ---------------------------------------------------------------
 const OA = 'https://api.openalex.org/works';
-const OA_SEL = 'id,doi,title,publication_year,authorships,abstract_inverted_index,type,primary_location,cited_by_count';
+const OA_SEL = 'id,doi,title,publication_year,authorships,abstract_inverted_index,type,primary_location,cited_by_count,is_retracted';
 const CR = 'https://api.crossref.org/works';
 
 export function invertedToText(inv) {
@@ -211,9 +211,11 @@ function family(name) {
   const parts = (name || '').trim().split(/\s+/);
   return parts.length ? parts[parts.length - 1] : '';
 }
+// Retracted papers keep their record, often with "RETRACTED: " glued to the title.
+const RETRACTED = /^\s*(retracted( article)?)\s*[:.\-–]\s*/i;
 function fromOpenAlex(w) {
   return {
-    source: 'OpenAlex', title: w.title || '', year: w.publication_year || null,
+    source: 'OpenAlex', title: (w.title || '').replace(RETRACTED, ''), retracted: !!w.is_retracted || RETRACTED.test(w.title || ''), year: w.publication_year || null,
     authors: (w.authorships || []).map(a => a.author?.display_name || '').filter(Boolean),
     doi: cleanDoi(w.doi), venue: w.primary_location?.source?.display_name || null,
     type: w.type || null, abstract: invertedToText(w.abstract_inverted_index),
@@ -224,7 +226,8 @@ function fromCrossref(i) {
   const y = i.issued?.['date-parts']?.[0]?.[0] || i['published-print']?.['date-parts']?.[0]?.[0] || null;
   return {
     // Crossref keeps subtitles apart: "On the Dangers of Stochastic Parrots" + "Can Language Models Be Too Big?"
-    source: 'Crossref', title: [(i.title || [''])[0], (i.subtitle || [])[0]].filter(Boolean).join(': '), year: y,
+    source: 'Crossref', title: [(i.title || [''])[0], (i.subtitle || [])[0]].filter(Boolean).join(': ').replace(RETRACTED, ''), year: y,
+    retracted: (i['updated-by'] || []).some(u => /retraction/i.test(u.type || '')) || RETRACTED.test((i.title || [''])[0]),
     authors: (i.author || []).map(a => [a.given, a.family].filter(Boolean).join(' ') || a.name || '').filter(Boolean),
     doi: cleanDoi(i.DOI), venue: (i['container-title'] || [])[0] || null, type: i.type || null,
     abstract: i.abstract ? i.abstract.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : null,
@@ -245,25 +248,30 @@ export function authorMatches(surname, authors) {
   return { first: fam[0] === s || all[0].includes(s), any: fam.includes(s) || all.some(t => t.includes(s)) };
 }
 
+const hasWords = (text, words) => ` ${norm(text || '')} `.includes(` ${norm(words)} `);
 // Main title = text before ": " (subtitles are often dropped in one record and kept in the other).
 const mainTitle = t => { const m = (t || '').split(/:\s/)[0]; return m !== t && tokens(m).length >= 3 ? m : null; };
 export function scoreCandidate(ref, c) {
   const cm = mainTitle(c.title), rm = mainTitle(ref.title);
   const tSim = Math.max(refTitleSim(ref, c.title), cm ? refTitleSim(ref, cm) : 0, rm ? titleSim(rm, c.title) : 0);
   const am = authorMatches(ref.firstAuthor, c.authors);
-  const yOk = ref.year && c.year ? Math.abs(ref.year - c.year) <= 1 : null;
-  // Notices (corrigenda, errata, replies) share the title of the paper they correct.
-  const notice = /^(corrigendum|erratum|correction|retraction|retracted|reply|response|comment)\b/i.test(c.title || '') &&
-    !/^(corrigendum|erratum|correction|retraction|reply|response|comment)/i.test(ref.title || '');
+  // A preprint (SSRN, arXiv…) often appears years before the published version that gets cited.
+  const preprint = c.type === 'posted-content' || c.type === 'preprint' || /\b(ssrn|arxiv|biorxiv|medrxiv|research square)\b/i.test(`${c.venue || ''} ${c.doi || ''}`);
+  const yOk = ref.year && c.year ? Math.abs(ref.year - c.year) <= 1 || (preprint && ref.year > c.year && ref.year - c.year <= 4) : null;
+  // Notices (corrigenda, errata, replies) and reviews share the title of the work they discuss.
+  const NOTICE = /^(corrigendum|erratum|correction|retraction|notice of retraction|reply|response|comment|book review|review of|faculty opinions recommendation)\b/i;
+  const notice = (NOTICE.test(c.title || '') || /^(peer|book)-review$/.test(c.type || '')) && !NOTICE.test(ref.title || '') && !/^review/i.test(ref.title || '') ||
+    // Book reviews are often titled "Kahneman, D., Thinking, fast and slow".
+    (!!ref.firstAuthor && hasWords(c.title, ref.firstAuthor) && !hasWords(ref.title, ref.firstAuthor));
   const fame = Math.log10(1 + (c.cited || 0)) / 100; // tiny tie-break toward the canonical record
-  return { tSim, am, yOk, score: tSim * 0.7 + (am.first ? 0.15 : am.any ? 0.07 : 0) + (yOk ? 0.15 : 0) + fame - (notice ? 0.4 : 0) };
+  return { tSim, am, yOk, notice, score: tSim * 0.7 + (am.first ? 0.15 : am.any ? 0.07 : 0) + (yOk ? 0.15 : 0) + fame - (notice ? 0.4 : 0) };
 }
 
 // fetchJson(url) -> parsed JSON, throws on network error, returns {__status:404} for 404s.
 export async function checkReference(ref, fetchJson) {
   if (ref.web) return { verdict: 'web', label: 'Web source', why: 'Web pages and grey literature are not in scholarly indexes, so Receipts does not judge them.' };
   const cands = [];
-  let doiStatus = null;
+  let doiStatus = null, oaDown = false;
   if (ref.doi) {
     const oa = await safe(fetchJson, `${OA}/https://doi.org/${encodeURIComponent(ref.doi)}?select=${OA_SEL}`);
     if (oa && oa.title) { cands.push({ ...fromOpenAlex(oa), via: 'doi' }); doiStatus = 'ok'; }
@@ -286,11 +294,13 @@ export async function checkReference(ref, fetchJson) {
       safe(fetchJson, `${CR}?query.bibliographic=${encodeURIComponent([q, ref.firstAuthor, ref.year].filter(Boolean).join(' '))}&rows=5`),
     ]);
     if (oa?.results) cands.push(...oa.results.map(fromOpenAlex));
+    else oaDown = true;
     if (cr?.message?.items) cands.push(...cr.message.items.map(fromCrossref));
-    if (!cands.length && (oa?.__error || cr?.__error)) return { verdict: 'error', label: 'Lookup failed', why: 'Could not reach OpenAlex/Crossref. Check your connection and retry.' };
+    if (!cands.length && cr?.__error) return { verdict: 'error', label: 'Lookup failed', why: 'Could not reach OpenAlex/Crossref. Check your connection and retry.' };
   }
   const scored = cands.map(c => ({ c, ...scoreCandidate(ref, c) })).sort((a, b) => b.score - a.score);
-  const best = scored[0];
+  // A notice or review is never "the paper"; it can only be listed as a nearby title.
+  const best = scored.find(s => !s.notice);
   const result = { candidates: scored.slice(0, 3).map(s => ({ ...s.c, tSim: +s.tSim.toFixed(2) })), match: best ? best.c : null };
   if (best && !best.c.abstract && best.c.doi && best.c.source === 'Crossref') {
     const oa = await safe(fetchJson, `${OA}/https://doi.org/${encodeURIComponent(best.c.doi)}?select=abstract_inverted_index`);
@@ -315,31 +325,45 @@ export async function checkReference(ref, fetchJson) {
     if (best && best !== scored.find(s => s.c === doiCand) && best.tSim >= 0.85) return { ...result, verdict: 'mismatch', label: 'Wrong DOI', issues: [issue] };
     return { ...result, match: doiCand, verdict: 'notfound', label: 'DOI points elsewhere', issues: [issue + ' No paper with the cited title was found.'] };
   }
-  if (!best || best.tSim < 0.6) return { ...result, verdict: 'notfound', label: 'No matching record', issues: ['No indexed work matches this title. It may be fabricated — or a book chapter, thesis or very new paper that OpenAlex and Crossref do not index yet.'] };
-  if (best.tSim < 0.85) return { ...result, verdict: 'partial', label: 'Close, not exact', issues: [`Closest real title: “${best.c.title}” (${Math.round(best.tSim * 100)}% word overlap).`] };
+  if (!best || best.tSim < 0.6) return oaDown
+    ? { ...result, verdict: 'notfound', label: 'Not in Crossref', issues: ['OpenAlex could not be searched just now, and Crossref has no work with this title. Conference papers, preprints and books are often only in OpenAlex, so retry later (or add a free OpenAlex key) before treating this as fabricated.'] }
+    : { ...result, verdict: 'notfound', label: 'No matching record', issues: ['No indexed work matches this title. It may be fabricated — or a book, chapter, thesis or very new paper that OpenAlex and Crossref do not index yet.'] };
+  // A DOI that resolves to this title (≥ 75%) with the right first author and year is the paper,
+  // even if the index has a typo in the title ("The energetic basic of the urban heat island").
+  const viaDoi = best.c.via === 'doi' && best.am.first && best.yOk;
+  if (best.tSim < 0.85 && !viaDoi) return { ...result, verdict: 'partial', label: 'Close, not exact', issues: [`Closest real title: “${best.c.title}” (${Math.round(best.tSim * 100)}% word overlap).`] };
+  const authorsList = `${best.c.authors.slice(0, 3).join(', ')}${best.c.authors.length > 3 ? ', …' : ''}`;
+  // Same title, none of the cited authors and a different year: as likely a namesake, review or reprint
+  // as a mis-cited paper. Say so, and offer no "corrected" citation.
+  if (ref.firstAuthor && best.c.authors.length && !best.am.any && best.yOk === false) return { ...result, verdict: 'otherwork', label: 'Same title, different work?',
+    issues: [`The only record with this title is by ${authorsList} (${best.c.year}), not ${ref.firstAuthor} (${ref.year}). Either your entry has the wrong authors and year, or that record is a different work with the same title (a review, reprint or namesake), and the work you cited is not indexed. Check before changing your citation.`] };
   const issues = [];
-  if (ref.firstAuthor && !best.am.first) issues.push(best.am.any
+  if (ref.firstAuthor && !best.am.first && best.c.authors.length) issues.push(best.am.any
     ? `${ref.firstAuthor} is an author, but not the first author (first author: ${best.c.authors[0]}).`
-    : `No author named ${ref.firstAuthor} on this paper (authors: ${best.c.authors.slice(0, 3).join(', ')}${best.c.authors.length > 3 ? ', …' : ''}).`);
-  if (best.yOk === false) issues.push(`Year cited as ${ref.year}, but the paper is from ${best.c.year}.`);
-  if (issues.length) { await fill(); return { ...result, verdict: 'mismatch', label: 'Real title, wrong details', issues }; }
+    : `No author named ${ref.firstAuthor} on this paper (authors: ${authorsList}).`);
+  if (best.yOk === false) issues.push(`Year cited as ${ref.year}, but the record found is from ${best.c.year}${best.am.first ? ' (if it is a reprint or later edition, your year may be right)' : ''}.`);
+  const retracted = best.c.retracted ? `This paper has been retracted. Do not cite it as evidence, except when writing about the retraction.` : null;
+  if (issues.length) { await fill(); return { ...result, verdict: retracted ? 'retracted' : 'mismatch', label: retracted ? 'Retracted' : 'Real title, wrong details', issues: retracted ? [retracted, ...issues] : issues }; }
+  if (retracted) return { ...result, verdict: 'retracted', label: 'Retracted', issues: [retracted] };
   return { ...result, verdict: 'verified', label: 'Verified', issues: [] };
 }
 
-// Combine NLI scores over evidence sentences into a claim verdict.
-// Cut-offs chosen on the SciFact train split (eval/run_scifact.mjs), never on its dev split:
-// a false "says otherwise" is the costly error, so it needs a confident, on-topic contradiction.
+// Combine NLI scores over abstract passages into a claim verdict.
+// Cut-offs chosen on the SciFact train split by eval/choose_cutoffs.mjs (rule written there before
+// looking: best macro-F1 among settings whose "says otherwise" precision on train is at least 70%).
+// A false "says otherwise" is the costly error, so it needs a confident contradiction from a passage
+// on the claim's topic, clearly stronger than any support.
 export const CLAIM = { entail: 0.3, contra: 0.95, margin: 0.9, sim: 0.55 };
-export function claimVerdict(scores) {
-  // scores: [{entail, contra, neutral, sentence, sim}]
+export function claimVerdict(scores, P = CLAIM) {
+  // scores: [{entail, contra, sentence, sim}]
   if (!scores.length) return { verdict: 'noabstract', label: 'No abstract to check' };
-  const e = scores.reduce((a, b) => (b.entail > a.entail ? b : a));
-  const c = scores.reduce((a, b) => (b.contra > a.contra ? b : a));
-  if (e.entail >= CLAIM.entail && e.entail >= c.contra) return { verdict: 'supported', label: 'Supported by abstract', evidence: e.sentence, p: e.entail };
-  if (c.contra >= CLAIM.contra && c.contra - e.entail >= CLAIM.margin && (c.sim ?? 1) >= CLAIM.sim) {
-    // Among the passages the model reads as strongly contradicting, show the one closest to the claim.
-    const ev = scores.filter(s => s.contra >= CLAIM.contra && s.sim != null).reduce((a, b) => (!a || b.sim > a.sim ? b : a), null) || c;
-    return { verdict: 'contradicted', label: 'Abstract says otherwise', evidence: ev.sentence, p: ev.contra };
+  const top = k => scores.reduce((a, b) => (b[k] > a[k] ? b : a));
+  const e = top('entail'), c = top('contra');
+  if (e.entail >= P.entail && e.entail >= c.contra) return { verdict: 'supported', label: 'Supported by abstract', evidence: e.sentence, p: e.entail };
+  const strong = scores.filter(s => s.contra >= P.contra && (s.sim ?? 1) >= P.sim);
+  if (strong.length) {
+    const ev = strong.reduce((a, b) => (b.contra > a.contra ? b : a));
+    if (ev.contra - e.entail >= P.margin) return { verdict: 'contradicted', label: 'Abstract says otherwise', evidence: ev.sentence, p: ev.contra };
   }
   // Weaker contradictions are wrong too often to accuse; point at the passage instead.
   if (c.contra >= 0.5) return { verdict: 'unclear', label: 'May disagree — read the passage', evidence: c.sentence, p: c.contra, maybe: true };

@@ -3,8 +3,8 @@ import { SAMPLE_TEXT, SAMPLE_REFS } from './sample.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const tone = { verified: 'ok', mismatch: 'warn', partial: 'warn', notfound: 'bad', web: 'mute', error: 'mute' };
-const stampText = { verified: 'Verified', mismatch: 'Wrong details', partial: 'Close match', notfound: 'No record', web: 'Not checked', error: 'Lookup failed' };
+const tone = { verified: 'ok', mismatch: 'warn', partial: 'warn', otherwork: 'warn', retracted: 'bad', notfound: 'bad', web: 'mute', error: 'mute' };
+const stampText = { verified: 'Verified', mismatch: 'Wrong details', partial: 'Close match', otherwork: 'Same title, different work?', retracted: 'Retracted', notfound: 'No record', web: 'Not checked', error: 'Lookup failed' };
 
 // ---- network: bundled answers for the built-in sample, then the live APIs ----
 let sampleCache = null, oaLimited = false;
@@ -75,14 +75,16 @@ function renderCard(li, ref, res) {
   li.querySelector('.raw').textContent = ref.raw;
   const stamp = li.querySelector('.stamp');
   if (!res) { stamp.textContent = 'checking…'; return; }
-  stamp.textContent = res.label && res.verdict !== 'verified' && res.verdict !== 'notfound' ? res.label : stampText[res.verdict];
+  stamp.textContent = res.label && res.verdict !== 'verified' && (res.verdict !== 'notfound' || res.label === 'Not in Crossref') ? res.label : stampText[res.verdict];
   li.querySelector('.issues').innerHTML = (res.issues || (res.why ? [res.why] : [])).map(i => `<li>${esc(i)}</li>`).join('');
   const f = li.querySelector('.found');
   if (res.verdict === 'verified') f.innerHTML = recordHtml(res.match, 'Found:');
   else if (res.verdict === 'mismatch') {
-    f.innerHTML = recordHtml(res.match, 'Real record:') + `<button type="button" class="btn fix">Copy the real record (APA style)</button><p class="subnote">Only cite a paper you have read.</p>`;
+    f.innerHTML = recordHtml(res.match, 'Real record:') + `<button type="button" class="btn fix">Copy this record (APA-like)</button><p class="subnote">Only cite a paper you have read.</p>`;
     f.querySelector('.fix').onclick = e => { navigator.clipboard.writeText(apa(res.match)); e.target.textContent = 'Copied'; };
-  } else if (res.verdict === 'partial') {
+  } else if (res.verdict === 'retracted') {
+    f.innerHTML = recordHtml(res.match, 'Record:');
+  } else if (res.verdict === 'partial' || res.verdict === 'otherwork') {
     // Titles only partly agree: this may be a different paper, so offer no "corrected" citation.
     f.innerHTML = recordHtml(res.match, 'Closest record (may be a different paper):');
   } else if (res.verdict === 'notfound') {
@@ -91,6 +93,9 @@ function renderCard(li, ref, res) {
   } else f.innerHTML = '';
 }
 
+// Read the abstract only when the record found is the cited paper: verified, retracted, or the same
+// paper cited with wrong details (a cited author is on it). Never a near or namesake match.
+const aiChecks = res => res.verdict === 'verified' || ((res.verdict === 'mismatch' || res.verdict === 'retracted') && !(res.issues || []).some(i => i.startsWith('No author named')));
 function claimChip(c, refs, results, ai) {
   const out = [];
   for (const l of c.links) {
@@ -100,6 +105,7 @@ function claimChip(c, refs, results, ai) {
     if (!res) chip = `<span class="chip mute">checking source…</span>`;
     else if (res.verdict === 'notfound') chip = `<span class="chip bad">Source not found — nothing to check against</span>`;
     else if (res.verdict === 'web' || res.verdict === 'error') chip = `<span class="chip mute">${esc(stampText[res.verdict])}</span>`;
+    else if (!aiChecks(res)) chip = `<span class="chip warn">Not checked: the record found may not be the paper you cited</span> <span class="chip warn">reference: ${esc(res.label)}</span>`;
     else {
       const a = ai.get(c.idx + ':' + l.ref);
       if (a === undefined) chip = `<span class="chip mute">${$('#useAI').checked ? 'AI reading abstract…' : 'AI check off'}</span>`;
@@ -124,10 +130,11 @@ function render(st) {
   const aiv = k => [...ai.values()].filter(a => a.verdict === k).length;
   $('#summary').innerHTML = [
     ['ok', v('verified'), `of ${refs.length} references verified`],
-    ['warn', v('mismatch') + v('partial'), 'real, but cited with wrong details'],
-    ['bad', v('notfound'), 'not found in any index'],
+    ['warn', v('mismatch'), 'real, but cited with wrong details'],
+    ['warn', v('partial') + v('otherwork'), 'only a near or namesake match: check by hand'],
+    ['bad', v('notfound') + v('retracted'), 'not found in any index, or retracted'],
     ['ok', aiv('supported'), 'claims backed by the abstract'],
-    ['warn', claims.filter(c => !c.links.length || c.links.some(l => { const a = ai.get(c.idx + ':' + l.ref); return a?.verdict === 'contradicted' || a?.maybe; })).length, 'claims to re-read: the abstract may disagree, or nothing is cited'],
+    ['warn', claims.filter(c => !c.links.length || c.links.some(l => { const a = ai.get(c.idx + ':' + l.ref), r = results.get(l.ref); return a?.verdict === 'contradicted' || a?.maybe || a?.numbersMatch || ['notfound', 'retracted'].includes(r?.verdict); })).length, 'claims to re-read: the abstract may disagree, or the source is missing or retracted'],
   ].map(([t, n, s]) => `<div class="${t}"><b>${n}</b><span>${s}</span></div>`).join('');
   const notes = [];
   if (link.dangling.length) notes.push(`<p class="note"><b>${link.dangling.length} in-text citation${link.dangling.length > 1 ? 's point' : ' points'} to nothing in the reference list:</b> ${link.dangling.map(d => esc(d.cite)).join(', ')}.</p>`);
@@ -187,7 +194,7 @@ async function run(e) {
     st.results.set(ref.id, res);
     render(st);
     const abs = res.match?.abstract;
-    if (!useAI || !['verified', 'mismatch', 'partial'].includes(res.verdict)) return;
+    if (!useAI || !aiChecks(res)) return;
     for (const c of claims) for (const l of c.links) if (l.ref === ref.id) {
       if (!abs) { st.ai.set(c.idx + ':' + ref.id, { verdict: 'noabstract', label: 'No abstract in the index' }); continue; }
       aiJobs.push(aiLoad.then(async ok => {
