@@ -112,3 +112,4 @@ textarea:focus-visible, .btn:focus-visible, input:focus-visible + span { outline
   .hero { padding-top: 34px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+#out, #how, #limits { scroll-margin-top: 84px; }

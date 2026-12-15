@@ -165,7 +165,7 @@ async function run(e) {
   const status = $('#ai-status');
   const aiLoad = useAI ? loadAI((f, total) => {
     status.hidden = false;
-    status.innerHTML = `Downloading on-device models · ${Math.round(f * 100)}% of ${(total / 1e6).toFixed(0)} MB (one time)<div class="bar"><i style="width:${(f * 100).toFixed(1)}%"></i></div>`;
+    status.innerHTML = `Loading on-device models · ${Math.round(f * 100)}% of ${(total / 1e6).toFixed(0)} MB (downloaded once, then cached)<div class="bar"><i style="width:${(f * 100).toFixed(1)}%"></i></div>`;
   }).then(() => { status.hidden = true; return true; }, err => { status.hidden = false; status.textContent = `On-device AI could not start (${err.message}). Reference checks still work.`; return false; }) : Promise.resolve(false);
 
   const aiJobs = [];
