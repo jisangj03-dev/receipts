@@ -33,9 +33,9 @@ AI writing tools invent references that look perfect. Walters & Wilder (2023, *S
 | **DOI does not exist** / **DOI points elsewhere** | The same, but no paper with the cited title was found either. |
 | **No title found** / **Lookup failed** | Receipts could not read a title in the entry, or could not reach the indexes. Nothing was judged. |
 | **Web source** | A web page or report: listed, not judged. |
-| **Supported by abstract** | The model's highest entailment score for an abstract passage is at least 0.3 and at least its highest contradiction score. |
+| **Supported by abstract** | The model's highest entailment score for an abstract passage is at least 0.3 and at least its highest contradiction score among on-topic passages (similarity ≥ 0.55). |
 | **Abstract says otherwise** | An on-topic passage (similarity ≥ 0.55) scores at least 0.95 for contradiction, and at least 0.9 above the best entailment score. Read the passage: this is the verdict the model gets wrong most often (see Evaluation). |
-| **May disagree — read the passage** | Some passage scores at least 0.5 for contradiction, but not enough for the verdict above. |
+| **May disagree — read the passage** | An on-topic passage (similarity ≥ 0.55) scores at least 0.5 for contradiction, but not enough for the verdict above. |
 | **Numbers match — check wording** | The model leaned to "contradicted", but every number in the claim appears in one abstract sentence, so Receipts does not accuse. |
 | **Not stated in abstract** / **Not discussed in abstract** | None of the above, or no abstract sentence is on the claim's topic (similarity < 0.5). Open the paper. |
 | **No abstract in the index** / **Source not found** | Nothing to check the sentence against. |
