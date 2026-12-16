@@ -15,7 +15,14 @@ async function fetchJson(url) {
   if (process.env.NO_OA_SEARCH && url.includes('api.openalex.org/works?')) throw new Error('HTTP 429');
   if (url in cache) return cache[url];
   await sleep(250);
-  const r = await fetch(url, { headers: { 'User-Agent': 'Receipts-eval/1.0' } });
+  let r;
+  for (let t = 0; t < 4; t++) { // OpenAlex 429 with a short retryAfter = briefly busy, not out of budget
+    r = await fetch(url, { headers: { 'User-Agent': 'Receipts-eval/1.0' } });
+    if (r.status !== 429) break;
+    const wait = (await r.clone().json().catch(() => ({}))).retryAfter;
+    if (!wait || wait > 120) break;
+    await sleep((wait + 2) * 1000);
+  }
   const v = r.status === 404 ? { __status: 404 } : r.ok ? await r.json() : (() => { throw new Error('HTTP ' + r.status); })();
   cache[url] = v; return v;
 }
@@ -42,7 +49,7 @@ for (const c of cases) {
   rows.push({ ...c, verdict: res.verdict, match: res.match?.title, issues: res.issues });
 }
 // Publisher abstracts in Crossref records are not ours to redistribute; reference checks do not need them.
-for (const v of Object.values(cache)) { if (v?.message?.abstract) delete v.message.abstract; for (const i of v?.message?.items || []) delete i.abstract; }
+for (const v of Object.values(cache)) { if (v?.message?.abstract) delete v.message.abstract; for (const i of v?.message?.items || []) delete i.abstract; delete v?.abstract_inverted_index; for (const r of v?.results || []) delete r.abstract_inverted_index; }
 fs.writeFileSync(cachePath, JSON.stringify(cache));
 const by = k => rows.filter(r => r.kind === k);
 const flagged = v => !['verified', 'error', 'web'].includes(v); // a failed lookup is never counted as a catch

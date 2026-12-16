@@ -9,7 +9,14 @@ const cache = {};
 const seed = process.argv[2] ? JSON.parse(readFileSync(process.argv[2], 'utf8')) : {};
 async function fetchJson(url) {
   if (url in seed) { cache[url] = seed[url]; return seed[url]; }
-  const r = await fetch(url, { headers: { 'User-Agent': 'receipts-demo (citation checker)' } });
+  let r;
+  for (let t = 0; t < 4; t++) {
+    r = await fetch(url, { headers: { 'User-Agent': 'receipts-demo (citation checker)' } });
+    if (r.status !== 429) break;
+    const wait = (await r.clone().json().catch(() => ({}))).retryAfter;
+    if (!wait || wait > 120) break;
+    await new Promise(res => setTimeout(res, (wait + 2) * 1000));
+  }
   const j = r.status === 404 ? { __status: 404 } : r.ok ? await r.json() : null;
   if (!j) throw new Error('HTTP ' + r.status);
   cache[url] = url.includes('api.crossref.org') ? slim(j) : j; return j;

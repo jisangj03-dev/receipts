@@ -24,7 +24,7 @@
 <main>
   <section class="hero wrap">
     <h1>Does your citation<br><span>actually say that?</span></h1>
-    <p class="lede">Paste a paragraph and its reference list. Receipts checks that every source exists, that the authors and year are right, and whether the paper's abstract really backs the sentence that cites it.</p>
+    <p class="lede">Paste a paragraph and its reference list. Receipts reads each cited paper's abstract to see whether it really backs the sentence that cites it, and checks that every source exists with the right authors and year — including the “chimeras” chatbots write: a real title with the wrong author or year.</p>
     <p class="trust"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5z"/></svg>Your text stays in this tab. For each reference, only its title, first author, year and DOI are sent to the open indexes OpenAlex and Crossref. The AI runs on your device.</p>
   </section>
 
@@ -40,7 +40,7 @@
       </div>
       <label class="toggle">
         <input type="checkbox" id="useAI" checked>
-        <span>Check claims with on-device AI <small>first run downloads two open models (~120 MB), then they are cached</small></span>
+        <span>Check claims with on-device AI <small>first run downloads about 147 MB (two open models and their runtime), then the browser caches them</small></span>
       </label>
       <details class="opts">
         <summary>Own OpenAlex key (optional)</summary>
@@ -50,6 +50,7 @@
       <div class="actions">
         <button type="submit" class="btn primary" id="go">Check receipts</button>
         <button type="button" class="btn" id="sample">Try a sample</button>
+        <button type="button" class="btn" id="live">Try a live example</button>
         <button type="button" class="btn ghost" id="clear">Clear</button>
       </div>
     </form>
@@ -74,22 +75,22 @@
     <ol class="steps">
       <li><b>Read the references.</b> Receipts parses each entry (APA, MLA, IEEE, Harvard, Vancouver) for its title, first author, year and DOI, and links every in-text citation to its entry.</li>
       <li><b>Find the real record.</b> It looks the DOI up, or searches the title, in OpenAlex (250M+ works) and Crossref, then scores candidates on title overlap, author and year.</li>
-      <li><b>Compare the details.</b> A real title with the wrong first author or year, a DOI that belongs to another paper, or no record at all — the typical marks of AI-invented references.</li>
-      <li><b>Check the claim.</b> A sentence-embedding model (all-MiniLM-L6-v2) picks the abstract sentences closest to the claim; a natural-language-inference model (DeBERTa-v3) decides whether they entail or contradict it. If no abstract sentence is even on topic, Receipts says “not discussed” instead of guessing, and it says “otherwise” only when the model is confident — weaker cases show as “may disagree”.</li>
+      <li><b>Compare the details.</b> A real title with the wrong first author or year, a DOI that belongs to another paper, or no record at all — the typical marks of AI-invented references. Retracted papers are flagged too, and a record that only shares the title (a namesake, review or reprint) is shown as “Same title, different work?”, not corrected.</li>
+      <li><b>Check the claim.</b> A sentence-embedding model (all-MiniLM-L6-v2) picks the abstract sentences closest to the claim; a natural-language-inference model (DeBERTa-v3) decides whether they entail or contradict it. If no abstract sentence is even on topic, Receipts says “not discussed” instead of guessing, and it says “otherwise” only when the model is confident — weaker cases show as “may disagree”. It reads only the abstract of a record that is the cited paper, never a near or namesake match.</li>
     </ol>
     <h2 id="limits">Limits — read before acting on a result</h2>
     <ul class="limits">
-      <li><b>“Abstract says otherwise” is a reason to read, not a finding.</b> On the independent SciFact benchmark it was right 25 of 39 times, and “May disagree” about a quarter of the time. “Supported by abstract” was right 65 of 73 times.</li>
+      <li><b>“Abstract says otherwise” is a reason to read, not a finding.</b> On the independent SciFact benchmark it was right 28 of 43 times, and “May disagree” about a quarter of the time. “Supported by abstract” was right 65 of 73 times.</li>
       <li><b>Abstracts, not full texts.</b> “Not stated in abstract” means: open the paper and look. It does not mean the citation is wrong.</li>
       <li><b>Coverage.</b> Books, theses, reports, very new papers and non-English sources may be missing from the indexes. “No matching record” is a prompt to check, not proof of fabrication.</li>
       <li><b>Numbers.</b> The small on-device model is weak with numbers: it may miss that “55%” means “a majority”, and it can misread “55% of A but 18% of B”. So Receipts never says “contradicted” when every number in the claim appears together in one abstract sentence — it says “Numbers match — check wording” and shows that sentence.</li>
       <li><b>Search budget.</b> Without a key, OpenAlex allows about 100 title searches a day per network, shared with everyone on it (a campus network may already have used them). When it runs out, Receipts says so and searches Crossref alone, which is less accurate. DOI lookups and the built-in sample are not affected.</li>
       <li><b>Web pages and grey literature</b> are listed but not judged. <b>Abstracts</b> are missing for some papers (often from publishers that do not share them); those claims show “No abstract in the index”.</li>
-      <li><b>Scores are model scores.</b> The percentages are raw model outputs, not calibrated probabilities. The cut-offs for “says otherwise” were chosen on SciFact’s training split, not on the test split reported here.</li>
+      <li><b>Scores are model scores.</b> The percentages are raw model outputs, not calibrated probabilities. The cut-offs for “says otherwise” were chosen on SciFact’s train split by a fixed rule; the dev split reported here was not used to pick them, although an earlier dev result is what showed the first cut-offs were poor.</li>
       <li><b>Where things load from.</b> No server of our own: the page loads Transformers.js from jsDelivr, the two models from Hugging Face and its fonts from Fontshare.</li>
       <li><b>Not an AI-writing detector.</b> Receipts never guesses who or what wrote a text. A flagged reference is a conversation starter, never evidence of misconduct on its own.</li>
     </ul>
-    <p class="bench">Tested in the repository: references 43/43 on hand-built cases (20 real, 10 wrong-author/year “chimeras”, 10 invented, 3 wrong DOIs) and 47/48 on a held-out random Crossref sample with 24 single-error chimeras; claims 210/340 on the independent SciFact benchmark. <a href="https://github.com/jisangj03-dev/receipts#evaluation">See the evaluation</a>.</p>
+    <p class="bench">Tested in the repository: references 43/43 on hand-built cases (20 real, 10 wrong-author/year “chimeras”, 10 invented, 3 wrong DOIs), 48/48 on a random Crossref sample with 24 single-error chimeras, and 49/49 on a reference list a chatbot wrote from memory; claims 212/340 on the independent SciFact benchmark. <a href="https://github.com/jisangj03-dev/receipts#evaluation">See the evaluation</a>.</p>
   </section>
 </main>
 

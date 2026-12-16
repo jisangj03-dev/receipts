@@ -1,5 +1,5 @@
 // Benchmark for the reference checker. Responses are cached in eval/cache.json (committed, minus
-// publisher abstracts) so re-runs are offline; a URL not in the cache is fetched live.
+// abstracts) so re-runs are offline; a URL not in the cache is fetched live.
 import fs from 'node:fs';
 import { parseReferences, checkReference } from '../core.js';
 const here = new URL('.', import.meta.url);
@@ -12,7 +12,14 @@ async function fetchJson(url) {
   if (process.env.NO_OA_SEARCH && url.includes('api.openalex.org/works?')) throw new Error('HTTP 429');
   if (url in cache) return cache[url];
   await sleep(250);
-  const r = await fetch(url, { headers: { 'User-Agent': 'Receipts-eval/1.0' } });
+  let r;
+  for (let t = 0; t < 4; t++) { // OpenAlex 429 with a short retryAfter = briefly busy, not out of budget
+    r = await fetch(url, { headers: { 'User-Agent': 'Receipts-eval/1.0' } });
+    if (r.status !== 429) break;
+    const wait = (await r.clone().json().catch(() => ({}))).retryAfter;
+    if (!wait || wait > 120) break;
+    await sleep((wait + 2) * 1000);
+  }
   const v = r.status === 404 ? { __status: 404 } : r.ok ? await r.json() : (() => { throw new Error('HTTP ' + r.status); })();
   cache[url] = v; return v;
 }
@@ -24,7 +31,7 @@ for (const it of ds.items) {
   console.log(it.kind.padEnd(10), res.verdict.padEnd(9), '|', ref.title?.slice(0, 50), '→', (res.match?.title || '').slice(0, 50), res.issues?.length ? '| ' + res.issues[0].slice(0, 90) : '');
 }
 // Publisher abstracts in Crossref records are not ours to redistribute; reference checks do not need them.
-for (const v of Object.values(cache)) { if (v?.message?.abstract) delete v.message.abstract; for (const i of v?.message?.items || []) delete i.abstract; }
+for (const v of Object.values(cache)) { if (v?.message?.abstract) delete v.message.abstract; for (const i of v?.message?.items || []) delete i.abstract; delete v?.abstract_inverted_index; for (const r of v?.results || []) delete r.abstract_inverted_index; }
 fs.writeFileSync(cachePath, JSON.stringify(cache));
 // A lookup that failed ("error") is not a catch: it is counted apart and never as correct.
 const flagged = v => !['verified', 'error', 'web'].includes(v);

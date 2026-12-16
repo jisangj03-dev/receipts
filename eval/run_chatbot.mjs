@@ -16,7 +16,14 @@ async function fetchJson(url) {
   if (process.env.NO_OA_SEARCH && url.includes('api.openalex.org/works?')) throw new Error('HTTP 429');
   if (url in cache) return cache[url];
   await sleep(250);
-  const r = await fetch(url, { headers: { 'User-Agent': 'Receipts-eval/1.0' } });
+  let r;
+  for (let t = 0; t < 4; t++) { // OpenAlex 429 with a short retryAfter = briefly busy, not out of budget
+    r = await fetch(url, { headers: { 'User-Agent': 'Receipts-eval/1.0' } });
+    if (r.status !== 429) break;
+    const wait = (await r.clone().json().catch(() => ({}))).retryAfter;
+    if (!wait || wait > 120) break;
+    await sleep((wait + 2) * 1000);
+  }
   const v = r.status === 404 ? { __status: 404 } : r.ok ? await r.json() : (() => { throw new Error('HTTP ' + r.status); })();
   cache[url] = v; return v;
 }
@@ -27,7 +34,7 @@ for (const [i, raw] of lines.entries()) {
   rows.push({ i, truth: truth[i], verdict: res.verdict, label: res.label, author: ref.firstAuthor, year: ref.year, issues: res.issues });
   console.log(String(i).padStart(2), truth[i].padEnd(8), res.verdict.padEnd(9), ref.firstAuthor, ref.year, (res.issues || [])[0]?.slice(0, 90) || '');
 }
-for (const v of Object.values(cache)) { if (v?.message?.abstract) delete v.message.abstract; for (const it of v?.message?.items || []) delete it.abstract; }
+for (const v of Object.values(cache)) { if (v?.message?.abstract) delete v.message.abstract; for (const it of v?.message?.items || []) delete it.abstract; delete v?.abstract_inverted_index; for (const r of v?.results || []) delete r.abstract_inverted_index; }
 fs.writeFileSync(cachePath, JSON.stringify(cache));
 const ok = rows.filter(r => r.truth === 'ok'), bad = rows.filter(r => r.truth !== 'ok');
 const summary = {

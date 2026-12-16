@@ -1,12 +1,15 @@
 {
  "summary": {
-  "real_verified": "23/24",
+  "real_verified": "24/24",
   "real_breakdown": {
-   "verified": 23,
-   "partial": 1
+   "verified": 24
   },
   "chimera_authors_flagged": "12/12",
-  "chimera_year_flagged": "12/12"
+  "chimera_year_flagged": "12/12",
+  "chimera_breakdown": {
+   "mismatch": 24
+  },
+  "lookup_failed": 0
  },
  "rows": [
   {
@@ -60,12 +63,10 @@
   },
   {
    "kind": "real",
-   "raw": "Jayaweera, J. A. A. S., Kothalawala, M., Devakanthan, B. (2016). Spondylodiscitis Caused byEnterobacter agglomerans. Case Reports in Infectious Diseases.",
-   "verdict": "partial",
-   "match": "Spondylodiscitis Caused by<i>Enterobacter agglomerans</i>",
-   "issues": [
-    "Closest real title: “Spondylodiscitis Caused by<i>Enterobacter agglomerans</i>” (75% word overlap)."
-   ]
+   "raw": "Jayaweera, J. A. A. S., Kothalawala, M., Devakanthan, B. (2016). Spondylodiscitis Caused by Enterobacter agglomerans. Case Reports in Infectious Diseases.",
+   "verdict": "verified",
+   "match": "Spondylodiscitis Caused by Enterobacter agglomerans",
+   "issues": []
   },
   {
    "kind": "real",
@@ -244,11 +245,11 @@
   },
   {
    "kind": "chimera_authors",
-   "raw": "Agha, A., Loss, M., Schlitt, H. J. (2016). Spondylodiscitis Caused byEnterobacter agglomerans. Case Reports in Infectious Diseases.",
-   "verdict": "partial",
-   "match": "Spondylodiscitis Caused by<i>Enterobacter agglomerans</i>",
+   "raw": "Agha, A., Loss, M., Schlitt, H. J. (2016). Spondylodiscitis Caused by Enterobacter agglomerans. Case Reports in Infectious Diseases.",
+   "verdict": "mismatch",
+   "match": "Spondylodiscitis Caused by Enterobacter agglomerans",
    "issues": [
-    "Closest real title: “Spondylodiscitis Caused by<i>Enterobacter agglomerans</i>” (75% word overlap)."
+    "No author named Agha on this paper (authors: Jayaweera Arachchige Asela Sampath Jayaweera, Mahen Kothalawala, Balachandran Devakanthan, …)."
    ]
   },
   {
@@ -293,7 +294,7 @@
    "verdict": "mismatch",
    "match": "Recurrence of secondary hyperparathyroidism in patients after total parathyroidectomy with autotransplantation: technical and therapeutic aspects",
    "issues": [
-    "Year cited as 2014, but the paper is from 2011."
+    "Year cited as 2014, but the record found is from 2011 (if it is a reprint or later edition, your year may be right)."
    ]
   },
   {
@@ -302,7 +303,7 @@
    "verdict": "mismatch",
    "match": "Experimental Animal Models in Pancreatic Carcinogenesis: Lessons for Human Pancreatic Cancer",
    "issues": [
-    "Year cited as 2004, but the paper is from 2001."
+    "Year cited as 2004, but the record found is from 2001 (if it is a reprint or later edition, your year may be right)."
    ]
   },
   {
@@ -311,7 +312,7 @@
    "verdict": "mismatch",
    "match": "Functional Durability of Hemodialysis Access",
    "issues": [
-    "Year cited as 2022, but the paper is from 2019."
+    "Year cited as 2022, but the record found is from 2019 (if it is a reprint or later edition, your year may be right)."
    ]
   },
   {
@@ -320,7 +321,7 @@
    "verdict": "mismatch",
    "match": "Evaluation of Relevance between Advanced Glycation End Products and Diabetic Retinopathy Stages Using Skin Autofluorescence",
    "issues": [
-    "Year cited as 2023, but the paper is from 2020."
+    "Year cited as 2023, but the record found is from 2020 (if it is a reprint or later edition, your year may be right)."
    ]
   },
   {
@@ -329,7 +330,7 @@
    "verdict": "mismatch",
    "match": "STRATEJİK KARAR VERMEDE ERİSTİK GEREKÇELENDİRME: SEZGİSEL KARAR VERMENİN ETKİN UYGULAMASINA BİR TEHDİT",
    "issues": [
-    "Year cited as 2024, but the paper is from 2021."
+    "Year cited as 2024, but the record found is from 2021 (if it is a reprint or later edition, your year may be right)."
    ]
   },
   {
@@ -338,7 +339,7 @@
    "verdict": "mismatch",
    "match": "Risk Exposure of Multinational Firms in India",
    "issues": [
-    "Year cited as 2012, but the paper is from 2009."
+    "Year cited as 2012, but the record found is from 2009 (if it is a reprint or later edition, your year may be right)."
    ]
   },
   {
@@ -347,7 +348,7 @@
    "verdict": "mismatch",
    "match": "Relative Efficiency of Some Tests of Two Population Means under Violation of Homoscedacity Assumptions",
    "issues": [
-    "Year cited as 2024, but the paper is from 2021."
+    "Year cited as 2024, but the record found is from 2021 (if it is a reprint or later edition, your year may be right)."
    ]
   },
   {
@@ -356,7 +357,7 @@
    "verdict": "mismatch",
    "match": "Booklover-Deciphering and Archiving History",
    "issues": [
-    "Year cited as 2020, but the paper is from 2017."
+    "Year cited as 2020, but the record found is from 2017 (if it is a reprint or later edition, your year may be right)."
    ]
   },
   {
@@ -365,7 +366,7 @@
    "verdict": "mismatch",
    "match": "Effects of the EXECP Intervention on Motor Function, Muscle Strength, and Joint Flexibility in Individuals with Cerebral Palsy",
    "issues": [
-    "Year cited as 2026, but the paper is from 2023."
+    "Year cited as 2026, but the record found is from 2023 (if it is a reprint or later edition, your year may be right)."
    ]
   },
   {
@@ -374,7 +375,7 @@
    "verdict": "mismatch",
    "match": "Sources and Evidence of Al-Suhaimi (T.: 1178 A.H.) in his book: Al-I’itisam Bil-Isam",
    "issues": [
-    "Year cited as 2024, but the paper is from 2021."
+    "Year cited as 2024, but the record found is from 2021 (if it is a reprint or later edition, your year may be right)."
    ]
   },
   {
@@ -383,7 +384,7 @@
    "verdict": "mismatch",
    "match": "ggVennDiagram: An Intuitive, Easy-to-Use, and Highly Customizable R Package to Generate Venn Diagram",
    "issues": [
-    "Year cited as 2024, but the paper is from 2021."
+    "Year cited as 2024, but the record found is from 2021 (if it is a reprint or later edition, your year may be right)."
    ]
   },
   {
@@ -392,7 +393,7 @@
    "verdict": "mismatch",
    "match": "Distal Biliary Stent Migration in Patients with Irretrievable Bile Duct Stones: Long-Term Comparison Between Straight and Double-Pigtail Stents",
    "issues": [
-    "Year cited as 2025, but the paper is from 2022."
+    "Year cited as 2025, but the record found is from 2022 (if it is a reprint or later edition, your year may be right)."
    ]
   }
  ]

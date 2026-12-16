@@ -1,5 +1,5 @@
 import { parseReferences, extractCitations, linkCitations, checkReference } from './core.js';
-import { SAMPLE_TEXT, SAMPLE_REFS } from './sample.js';
+import { SAMPLE_TEXT, SAMPLE_REFS, LIVE_TEXT, LIVE_REFS } from './sample.js';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -14,11 +14,15 @@ async function fetchJson(url) {
   if (sampleCache && url in sampleCache) return sampleCache[url];
   if (memo.has(url)) return memo.get(url);
   const key = url.startsWith(OA_HOST) && localStorage.getItem('oakey');
-  for (let attempt = 0; attempt < 2; attempt++) {
+  for (let attempt = 0; attempt < 3; attempt++) {
     const r = await fetch(key ? `${url}&api_key=${encodeURIComponent(key)}` : url);
-    if (r.status === 429 && url.startsWith(OA_HOST)) oaLimited = true;
     if (r.status === 404) { memo.set(url, { __status: 404 }); return { __status: 404 }; }
-    if (r.status === 429 && attempt === 0) { await new Promise(res => setTimeout(res, 1500)); continue; }
+    if (r.status === 429 && attempt < 2) {
+      // OpenAlex sends retryAfter (seconds). A short one means it is briefly busy: wait it out.
+      const wait = (await r.json().catch(() => ({}))).retryAfter;
+      if (attempt === 0 || (wait && wait <= 60)) { await new Promise(res => setTimeout(res, attempt === 0 ? 1500 : (wait + 1) * 1000)); continue; }
+    }
+    if (r.status === 429 && url.startsWith(OA_HOST)) oaLimited = true;
     if (!r.ok) throw new Error(`HTTP ${r.status} from ${new URL(url).host}`);
     const j = await r.json(); memo.set(url, j); return j;
   }
@@ -138,7 +142,7 @@ function render(st) {
   ].map(([t, n, s]) => `<div class="${t}"><b>${n}</b><span>${s}</span></div>`).join('');
   const notes = [];
   if (link.dangling.length) notes.push(`<p class="note"><b>${link.dangling.length} in-text citation${link.dangling.length > 1 ? 's point' : ' points'} to nothing in the reference list:</b> ${link.dangling.map(d => esc(d.cite)).join(', ')}.</p>`);
-  if (oaLimited) notes.push(`<p class="note"><b>OpenAlex's free daily search budget for your network is used up.</b> Title searches now use Crossref alone and may be less accurate. Add your own free OpenAlex key above, or try again after midnight UTC.</p>`);
+  if (oaLimited) notes.push(`<p class="note"><b>OpenAlex is not answering title searches from your network right now</b> (its free daily budget is used up, or it is busy). Title searches now use Crossref alone and may be less accurate. Add your own free OpenAlex key above, or try again after midnight UTC.</p>`);
   if (claims.length && link.unused.length) notes.push(`<p class="note"><b>${link.unused.length} reference${link.unused.length > 1 ? 's are' : ' is'} never cited in the text:</b> ${link.unused.map(id => { const r = refs.find(x => x.id === id); return `[${r.num}] ${esc(r.firstAuthor || '')} ${esc(r.year || '')}`; }).join(', ')}.</p>`);
   $('#notes').innerHTML = notes.join('');
   $('#claims').innerHTML = claims.length ? claims.map(c => `<li class="claim"><q>${esc(c.sentence)}</q>${claimChip(c, refs, results, ai) || '<div class="row"><span class="chip bad">Not in reference list</span></div>'}</li>`).join('')
@@ -214,6 +218,11 @@ $('#oakey').addEventListener('change', e => { const k = e.target.value.trim(); k
 $('#sample').addEventListener('click', async () => {
   if (!sampleCache) sampleCache = await fetch('sample-cache.json').then(r => r.json()).catch(() => ({}));
   $('#text').value = SAMPLE_TEXT; $('#refs').value = SAMPLE_REFS;
+  run();
+});
+$('#live').addEventListener('click', () => {
+  sampleCache = null; // live lookups only
+  $('#text').value = LIVE_TEXT; $('#refs').value = LIVE_REFS;
   run();
 });
 $('#clear').addEventListener('click', () => { $('#text').value = ''; $('#refs').value = ''; $('#out').hidden = true; state = null; $('#go').disabled = false; $('#go').textContent = 'Check receipts'; });

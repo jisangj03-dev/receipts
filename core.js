@@ -261,8 +261,8 @@ export function scoreCandidate(ref, c) {
   // Notices (corrigenda, errata, replies) and reviews share the title of the work they discuss.
   const NOTICE = /^(corrigendum|erratum|correction|retraction|notice of retraction|reply|response|comment|book review|review of|faculty opinions recommendation)\b/i;
   const notice = (NOTICE.test(c.title || '') || /^(peer|book)-review$/.test(c.type || '')) && !NOTICE.test(ref.title || '') && !/^review/i.test(ref.title || '') ||
-    // Book reviews are often titled "Kahneman, D., Thinking, fast and slow".
-    (!!ref.firstAuthor && hasWords(c.title, ref.firstAuthor) && !hasWords(ref.title, ref.firstAuthor));
+    // Book reviews are often titled "Kahneman, D., Thinking, fast and slow" (and written by someone else).
+    (!!ref.firstAuthor && !am.any && hasWords(c.title, ref.firstAuthor) && !hasWords(ref.title, ref.firstAuthor));
   const fame = Math.log10(1 + (c.cited || 0)) / 100; // tiny tie-break toward the canonical record
   return { tSim, am, yOk, notice, score: tSim * 0.7 + (am.first ? 0.15 : am.any ? 0.07 : 0) + (yOk ? 0.15 : 0) + fame - (notice ? 0.4 : 0) };
 }

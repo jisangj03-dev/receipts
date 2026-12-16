@@ -1,9 +1,8 @@
 {
  "summary": {
-  "real_verified": "23/24",
+  "real_verified": "24/24",
   "real_breakdown": {
-   "verified": 23,
-   "partial": 1
+   "verified": 24
   },
   "chimera_authors_flagged": "12/12",
   "chimera_year_flagged": "12/12",
@@ -44,11 +43,9 @@
   {
    "kind": "real",
    "raw": "Corry, P. (2004). A twin track approach. Nursing Standard.",
-   "verdict": "partial",
-   "match": "A Twin-Track Approach to Building Desmosomes",
-   "issues": [
-    "Closest real title: “A Twin-Track Approach to Building Desmosomes” (75% word overlap)."
-   ]
+   "verdict": "verified",
+   "match": "A twin track approach: Health professionals who see people with both mental health needs and substance misuse problems must work together, urges a new campaign. Paul Corry reports",
+   "issues": []
   },
   {
    "kind": "real",
