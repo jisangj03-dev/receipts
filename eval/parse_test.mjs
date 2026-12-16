@@ -146,3 +146,13 @@ console.log('checkReference ok');
   assert.equal(r2.length, 1); assert.equal(r2[0].firstAuthor, 'Hattie'); assert.equal(r2[0].title, 'The power of feedback'); assert.equal(r2[0].year, 2007);
   console.log('bibtex/ris ok');
 }
+{ // A background sentence ("Many researchers have suggested…") never backs a claim; the paper's own finding can.
+  const { claimVerdict, BACKGROUND } = await import('../core.js');
+  const bg = 'Many researchers have suggested that laptop note taking is less effective than longhand note taking.';
+  const own = 'In three studies, we found that students who took notes on laptops performed worse on conceptual questions.';
+  assert.ok(BACKGROUND.test(bg) && !BACKGROUND.test(own) && !BACKGROUND.test('The present research suggests that laptops may impair learning.'));
+  const s = (sentence, entail) => ({ sentence, entail, contra: 0, sim: 0.8, bg: BACKGROUND.test(sentence) });
+  assert.equal(claimVerdict([s(bg, 0.97), s(own, 0.1)]).verdict, 'unclear');
+  assert.equal(claimVerdict([s(bg, 0.97), s(own, 0.6)]).evidence, own);
+  console.log('background ok');
+}

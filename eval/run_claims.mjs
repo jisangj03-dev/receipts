@@ -11,12 +11,17 @@ for (const v of Object.values(cache)) for (const w of (v.results || (v.title ? [
   if (!w.title || !w.abstract_inverted_index) continue;
   for (const [k, t] of Object.entries(ds.papers)) if (!abstracts[k] && norm(w.title) === norm(t)) abstracts[k] = invertedToText(w.abstract_inverted_index);
 }
-// Abstracts are not stored in this repository: any not in cache.json are fetched live from OpenAlex.
+// Abstracts are not stored in this repository: any not in cache.json are fetched live from OpenAlex,
+// by DOI (a DOI lookup does not use the daily title-search budget).
+const DOIS = { freeman: '10.1073/pnas.1319030111', walters: '10.1038/s41598-023-41032-5', ioannidis: '10.1371/journal.pmed.0020124', roediger: '10.1111/j.1467-9280.2006.01693.x', hattie: '10.3102/003465430298487' };
 for (const [k, t] of Object.entries(ds.papers)) {
   if (abstracts[k]) continue;
-  const r = await fetch(`https://api.openalex.org/works?filter=title.search:${encodeURIComponent(t.replace(/[,:]/g, ' '))}&select=title,abstract_inverted_index&per_page=10`);
-  const w = r.ok && (await r.json()).results.find(w => norm(w.title) === norm(t) && w.abstract_inverted_index);
-  if (w) abstracts[k] = invertedToText(w.abstract_inverted_index); else console.log('no abstract found for', k);
+  const r = await fetch(`https://api.openalex.org/works/https://doi.org/${DOIS[k]}?select=title,abstract_inverted_index`);
+  // Stop rather than score claims against a missing abstract (that would read as a bad score).
+  if (!r.ok) { console.error(`OpenAlex answered ${r.status} for ${k}; try again later.`); process.exit(1); }
+  const w = await r.json();
+  if (norm(w.title) === norm(t) && w.abstract_inverted_index) abstracts[k] = invertedToText(w.abstract_inverted_index);
+  else { console.error('no abstract found for', k); process.exit(1); }
 }
 const nli = process.argv[2] || MODELS.nli;
 const t0 = Date.now();

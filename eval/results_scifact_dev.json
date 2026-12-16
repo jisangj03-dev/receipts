@@ -3,7 +3,7 @@
   "model": "Xenova/nli-deberta-v3-xsmall",
   "top_k": 3,
   "pairs": 340,
-  "sec_per_pair": "0.43",
+  "sec_per_pair": "0.38",
   "confusion_rows_expected_cols_got": {
    "supported": {
     "supported": 69,
@@ -12,8 +12,8 @@
    },
    "contradicted": {
     "supported": 5,
-    "contradicted": 28,
-    "unclear": 38
+    "contradicted": 27,
+    "unclear": 39
    },
    "unclear": {
     "supported": 6,
@@ -21,12 +21,12 @@
     "unclear": 117
    }
   },
-  "accuracy": "214/340",
-  "contradicted_precision": "28/43",
+  "accuracy": "213/340",
+  "contradicted_precision": "27/42",
   "supported_precision": "69/80",
   "may_disagree_by_expected": {
    "supported": 17,
-   "contradicted": 11,
+   "contradicted": 12,
    "unclear": 13
   },
   "real_support_wrongly_contradicted": "7/138",
@@ -40,8 +40,8 @@
    },
    "contradicted": {
     "supported": 5,
-    "says_otherwise": 28,
-    "may_disagree": 11,
+    "says_otherwise": 27,
+    "may_disagree": 12,
     "numbers_match": 1,
     "not_stated": 26
    },
@@ -137,7 +137,8 @@
     {
      "e": 0.002059,
      "c": 0.524847,
-     "s": 0.508775
+     "s": 0.508775,
+     "b": 1
     },
     {
      "e": 0.001659,
@@ -147,7 +148,8 @@
     {
      "e": 0.002418,
      "c": 0.029321,
-     "s": 0.664938
+     "s": 0.664938,
+     "b": 1
     }
    ]
   },
@@ -292,7 +294,8 @@
     {
      "e": 0.000667,
      "c": 0.048142,
-     "s": 0.727744
+     "s": 0.727744,
+     "b": 1
     },
     {
      "e": 0.000271,
@@ -307,7 +310,8 @@
     {
      "e": 0.000286,
      "c": 0.008198,
-     "s": 0.727744
+     "s": 0.727744,
+     "b": 1
     }
    ]
   },
@@ -8731,16 +8735,17 @@
    "id": 1144,
    "doc": 10071552,
    "expect": "contradicted",
-   "got": "contradicted",
+   "got": "unclear",
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": false,
+   "maybe": true,
    "raw": [
     {
      "e": 0.000147,
      "c": 0.971335,
-     "s": 0.651351
+     "s": 0.651351,
+     "b": 1
     },
     {
      "e": 0.000388,
@@ -8755,7 +8760,8 @@
     {
      "e": 0.000168,
      "c": 0.997442,
-     "s": 0.651351
+     "s": 0.651351,
+     "b": 1
     }
    ]
   },

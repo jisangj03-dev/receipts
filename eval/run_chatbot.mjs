@@ -7,8 +7,10 @@
 import fs from 'node:fs';
 import { parseReferences, checkReference } from '../core.js';
 const here = new URL('.', import.meta.url);
-const truth = JSON.parse(fs.readFileSync(new URL('chatbot_truth.json', here), 'utf8'));
-const lines = fs.readFileSync(new URL('chatbot_refs.txt', here), 'utf8').split('\n').filter(l => l.trim() && !l.startsWith('##'));
+// CHATBOT=sonnet or CHATBOT=opus runs the same prompt's answers from two larger models (see chatbot_prompt.txt).
+const bot = process.env.CHATBOT ? '_' + process.env.CHATBOT : '';
+const truth = JSON.parse(fs.readFileSync(new URL(`chatbot_truth${bot}.json`, here), 'utf8'));
+const lines = fs.readFileSync(new URL(`chatbot_refs${bot}.txt`, here), 'utf8').split('\n').filter(l => l.trim() && !l.startsWith('##'));
 const cachePath = new URL('cache.json', here);
 const cache = fs.existsSync(cachePath) ? JSON.parse(fs.readFileSync(cachePath, 'utf8')) : {};
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -45,4 +47,4 @@ const summary = {
   lookup_failed: rows.filter(r => r.verdict === 'error').length,
 };
 console.log(summary);
-fs.writeFileSync(new URL(process.env.NO_OA_SEARCH ? 'results_chatbot_crossref_only.json' : 'results_chatbot.json', here), JSON.stringify({ summary, rows }, null, 1));
+fs.writeFileSync(new URL(`results_chatbot${bot}${process.env.NO_OA_SEARCH ? '_crossref_only' : ''}.json`, here), JSON.stringify({ summary, rows }, null, 1));

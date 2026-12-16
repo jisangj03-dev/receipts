@@ -13,7 +13,7 @@ const load = f => JSON.parse(fs.readFileSync(new URL(f, import.meta.url), 'utf8'
 // Same steps as ai.js checkClaim: off-topic -> unclear; numbers guard turns "says otherwise" into unclear.
 function verdict(r, P) {
   if (r.off || !r.raw?.length) return 'unclear';
-  const v = claimVerdict(r.raw.map(x => ({ entail: x.e, contra: x.c, sim: x.s })), P).verdict;
+  const v = claimVerdict(r.raw.map(x => ({ entail: x.e, contra: x.c, sim: x.s, bg: !!x.b })), P).verdict;
   return v === 'contradicted' && r.nh ? 'unclear' : v;
 }
 export function stats(rows, P) {

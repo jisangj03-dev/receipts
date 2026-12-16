@@ -3,7 +3,7 @@
 //  1. all-MiniLM-L6-v2 embeddings measure how close each abstract sentence is to the claim's topic.
 //  2. nli-deberta-v3 (natural language inference) scores whether each sentence
 //     entails or contradicts the claim.
-import { splitAbstract, claimVerdict, numberGuard } from './core.js';
+import { splitAbstract, claimVerdict, numberGuard, BACKGROUND } from './core.js';
 
 export const MODELS = {
   nli: 'Xenova/nli-deberta-v3-xsmall',
@@ -49,12 +49,12 @@ export async function createAI(T, { nli = MODELS.nli, emb = MODELS.emb, dtype = 
     const premises = ranked.slice(0, topK).map(t => ({ s: t.s, sim: t.sim }));
     if (ranked.length > 1) premises.push({ s: ranked[0].s + ' ' + ranked[1].s, sim: ranked[0].sim });
     const sc = await nliScores(premises.map(p => p.s), claim);
-    const scored = premises.map((p, i) => ({ sentence: p.s, sim: p.sim, ...sc[i] }));
+    const scored = premises.map((p, i) => ({ sentence: p.s, sim: p.sim, bg: BACKGROUND.test(p.s), ...sc[i] }));
     const numHit = numberGuard(claim, { verdict: 'contradicted' }, sents).numbersMatch || false;
     // If no abstract sentence is even about the claim's topic, NLI scores are noise: don't accuse.
     const v = ranked[0].sim < TOPIC_MIN ? { verdict: 'unclear', label: 'Not discussed in abstract', evidence: ranked[0].s, p: 0, offTopic: true } : numberGuard(claim, claimVerdict(scored, P), sents);
     const others = [...scored].sort((a, b) => Math.max(b.entail, b.contra) - Math.max(a.entail, a.contra));
-    return { ...v, numHit, raw: scored.map(x => ({ entail: x.entail, contra: x.contra, sim: x.sim })), top: others.map(x => ({ sentence: x.sentence, sim: +x.sim.toFixed(2), entail: +x.entail.toFixed(2), contra: +x.contra.toFixed(2) })) };
+    return { ...v, numHit, raw: scored.map(x => ({ entail: x.entail, contra: x.contra, sim: x.sim, bg: x.bg })), top: others.map(x => ({ sentence: x.sentence, sim: +x.sim.toFixed(2), entail: +x.entail.toFixed(2), contra: +x.contra.toFixed(2), bg: x.bg })) };
   }
 
   return { checkClaim, nliScores };

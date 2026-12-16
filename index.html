@@ -24,7 +24,7 @@
 <main>
   <section class="hero wrap">
     <h1>Does your citation<br><span>actually say that?</span></h1>
-    <p class="lede">Paste a paragraph and its reference list. Receipts reads each cited paper's abstract to see whether it really backs the sentence that cites it, and checks that every source exists with the right authors and year — including the “chimeras” chatbots write: a real title with the wrong author or year.</p>
+    <p class="lede">Paste a paragraph and its reference list. Receipts reads each cited paper's abstract to see whether it really backs the sentence that cites it, and checks that every source exists with the right authors and year — including “chimeras”: a real title with the wrong author or year.</p>
     <p class="trust"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5z"/></svg>Your text stays in this tab. For each reference, only its title, first author, year and DOI are sent to the open indexes OpenAlex and Crossref. The AI runs on your device.</p>
   </section>
 
@@ -80,17 +80,17 @@
     </ol>
     <h2 id="limits">Limits — read before acting on a result</h2>
     <ul class="limits">
-      <li><b>“Abstract says otherwise” is a reason to read, not a finding.</b> On the independent SciFact benchmark it was right 28 of 43 times, and “May disagree” about a quarter of the time. “Supported by abstract” was right 69 of 80 times.</li>
+      <li><b>“Abstract says otherwise” is a reason to read, not a finding.</b> On the independent SciFact benchmark it was right 27 of 42 times, and “May disagree” fewer than a third of the time. “Supported by abstract” was right 69 of 80 times.</li>
       <li><b>Abstracts, not full texts.</b> “Not stated in abstract” means: open the paper and look. It does not mean the citation is wrong.</li>
       <li><b>Coverage.</b> Books, theses, reports, very new papers and non-English sources may be missing from the indexes. “No matching record” is a prompt to check, not proof of fabrication.</li>
       <li><b>Numbers.</b> The small on-device model is weak with numbers: it may miss that “55%” means “a majority”, and it can misread “55% of A but 18% of B”. So Receipts never says “contradicted” when every number in the claim appears together in one abstract sentence — it says “Numbers match — check wording” and shows that sentence.</li>
       <li><b>Search budget.</b> Without a key, OpenAlex allows about 100 title searches a day per network, shared with everyone on it (a campus network may already have used them). Receipts warns when fewer than 50 are left; when it runs out, it says so and searches Crossref alone, which is less accurate. DOI lookups and the built-in sample are not affected, and answers are kept on your device for a week, so re-checking the same list uses no searches.</li>
       <li><b>Web pages and grey literature</b> are listed but not judged. <b>Abstracts</b> are missing for some papers (often from publishers that do not share them); those claims show “No abstract in the index”.</li>
       <li><b>Scores are model scores.</b> The percentages are raw model outputs, not calibrated probabilities. The cut-offs for “says otherwise” were chosen on SciFact’s train split by a fixed rule; the dev split reported here was not used to pick them, although an earlier dev result is what showed the first cut-offs were poor.</li>
-      <li><b>Where things load from.</b> No server of our own: the page loads Transformers.js from jsDelivr, the two models from Hugging Face and its fonts from Fontshare.</li>
+      <li><b>Where things load from.</b> No server of our own: the page loads Transformers.js and the ONNX Runtime WebAssembly file from jsDelivr, the two models from Hugging Face and its fonts from Fontshare.</li>
       <li><b>Not an AI-writing detector.</b> Receipts never guesses who or what wrote a text. A flagged reference is a conversation starter, never evidence of misconduct on its own.</li>
     </ul>
-    <p class="bench">Tested in the repository: references 43/43 on hand-built cases (20 real, 10 wrong-author/year “chimeras”, 10 invented, 3 wrong DOIs), 48/48 on a random Crossref sample with 24 single-error chimeras, and 49/49 on a reference list a chatbot wrote from memory; claims 214/340 on the independent SciFact benchmark. <a href="https://github.com/jisangj03-dev/receipts#evaluation">See the evaluation</a>.</p>
+    <p class="bench">Tested in the repository: references 43/43 on hand-built cases (20 real, 10 wrong-author/year “chimeras”, 10 invented, 3 wrong DOIs), 48/48 on a random Crossref sample with 24 single-error chimeras, 49/49 on a reference list a chatbot wrote from memory, and 96 of 100 verified (the rest “Not in Crossref”, none called wrong) on lists from two larger chatbots; claims 213/340 on the independent SciFact benchmark. <a href="https://github.com/jisangj03-dev/receipts#evaluation">See the evaluation</a>.</p>
   </section>
 </main>
 

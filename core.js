@@ -391,6 +391,13 @@ export async function checkReference(ref, fetchJson) {
   if (!best || best.tSim < 0.6) return oaDown
     ? { ...result, verdict: 'notfound', label: 'Not in Crossref', issues: ['OpenAlex could not be searched just now, and Crossref has no work with this title. Conference papers, preprints and books are often only in OpenAlex, so retry later (or add a free OpenAlex key) before treating this as fabricated.'] }
     : { ...result, verdict: 'notfound', label: 'No matching record', issues: ['No indexed work matches this title. It may be fabricated — or a book, chapter, thesis or very new paper that OpenAlex and Crossref do not index yet.'] };
+  // OpenAlex dates a paper by its first online appearance; its print issue can come a year or two later
+  // (Santamouris, Solar Energy 103: online 2012, issue 2014). Accept the year of the print issue too.
+  if (best.yOk === false && best.c.doi && ref.year) {
+    const m = (await safe(fetchJson, `${CR}/${encodeURIComponent(best.c.doi)}`))?.message;
+    const printYear = (m?.['published-print'] || m?.issued)?.['date-parts']?.[0]?.[0];
+    if (printYear && Math.abs(ref.year - printYear) <= 1) best.yOk = true;
+  }
   // A DOI that resolves to this title (≥ 75%) with the right first author and year is the paper,
   // even if the index has a typo in the title ("The energetic basic of the urban heat island").
   const viaDoi = best.c.via === 'doi' && best.am.first && best.yOk;
@@ -418,22 +425,26 @@ export async function checkReference(ref, fetchJson) {
 // A false "says otherwise" is the costly error, so it needs a confident contradiction from a passage
 // on the claim's topic, clearly stronger than any support.
 export const CLAIM = { entail: 0.3, contra: 0.95, margin: 0.9, sim: 0.55 };
+// A sentence reporting what others think ("Many researchers have suggested that…", "Prior studies
+// focused on…") is background, not the paper's finding, so it can neither back nor contradict a claim.
+export const BACKGROUND = /\b(?:many|several|some|most|previous|prior|earlier|past) (?:researchers|studies|authors|scholars|investigators|work|research|reports)\b|\b(?:has|have) been (?:suggested|proposed|argued|hypothesi[sz]ed|claimed|assumed|thought|believed)\b|\bit (?:is|was|has been) (?:widely |commonly |often |generally )?(?:believed|thought|assumed|argued|claimed|suggested|hypothesi[sz]ed)\b|\b(?:is|are) (?:widely|commonly|often|generally) (?:believed|thought|assumed)\b/i;
 export function claimVerdict(scores, P = CLAIM) {
-  // scores: [{entail, contra, sentence, sim}]
+  // scores: [{entail, contra, sentence, sim, bg}] (bg: the passage contains a background sentence)
   if (!scores.length) return { verdict: 'noabstract', label: 'No abstract to check' };
-  const top = (k, xs = scores) => xs.reduce((a, b) => (b[k] > a[k] ? b : a), { [k]: 0, sentence: '' });
+  const own = scores.filter(s => !s.bg);
+  const top = (k, xs) => xs.reduce((a, b) => (b[k] > a[k] ? b : a), { [k]: 0, sentence: '' });
   // Only passages on the claim's topic can outweigh a support or be shown as a possible disagreement:
   // an off-topic sentence ("We used Adam with β1 = 0.9") contradicting the claim means nothing.
-  const e = top('entail'), c = top('contra', scores.filter(s => (s.sim ?? 1) >= P.sim));
+  const e = top('entail', own), c = top('contra', own.filter(s => (s.sim ?? 1) >= P.sim));
   if (e.entail >= P.entail && e.entail >= c.contra) return { verdict: 'supported', label: 'Supported by abstract', evidence: e.sentence, p: e.entail };
-  const strong = scores.filter(s => s.contra >= P.contra && (s.sim ?? 1) >= P.sim);
+  const strong = own.filter(s => s.contra >= P.contra && (s.sim ?? 1) >= P.sim);
   if (strong.length) {
     const ev = strong.reduce((a, b) => (b.contra > a.contra ? b : a));
     if (ev.contra - e.entail >= P.margin) return { verdict: 'contradicted', label: 'Abstract says otherwise', evidence: ev.sentence, p: ev.contra };
   }
   // Weaker contradictions are wrong too often to accuse; point at the passage instead.
   if (c.contra >= 0.5) return { verdict: 'unclear', label: 'May disagree — read the passage', evidence: c.sentence, p: c.contra, maybe: true };
-  return { verdict: 'unclear', label: 'Not stated in abstract', evidence: e.sentence, p: e.entail };
+  return { verdict: 'unclear', label: 'Not stated in abstract', evidence: e.sentence || top('sim', scores).sentence, p: e.entail };
 }
 
 export function splitAbstract(abs) {

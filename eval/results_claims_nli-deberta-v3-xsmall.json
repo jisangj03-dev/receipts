@@ -2,7 +2,7 @@
  "summary": {
   "model": "Xenova/nli-deberta-v3-xsmall",
   "accuracy": "14/18",
-  "sec_per_claim": "0.29",
+  "sec_per_claim": "0.19",
   "by_class": {
    "supported": "7/8",
    "contradicted": "3/6",

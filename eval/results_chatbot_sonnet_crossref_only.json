@@ -1,0 +1,470 @@
+{
+ "summary": {
+  "entries": 50,
+  "correct_entries_verified": "47/50",
+  "correct_entries_breakdown": {
+   "verified": 47,
+   "notfound": 3
+  },
+  "wrong_doi_caught": "0/0",
+  "lookup_failed": 0
+ },
+ "rows": [
+  {
+   "i": 0,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Alonzo",
+   "year": 2021,
+   "issues": []
+  },
+  {
+   "i": 1,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Cain",
+   "year": 2010,
+   "issues": []
+  },
+  {
+   "i": 2,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Carskadon",
+   "year": 2011,
+   "issues": []
+  },
+  {
+   "i": 3,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Carter",
+   "year": 2016,
+   "issues": []
+  },
+  {
+   "i": 4,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Hale",
+   "year": 2015,
+   "issues": []
+  },
+  {
+   "i": 5,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Lemola",
+   "year": 2015,
+   "issues": []
+  },
+  {
+   "i": 6,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Levenson",
+   "year": 2016,
+   "issues": []
+  },
+  {
+   "i": 7,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Scott",
+   "year": 2019,
+   "issues": []
+  },
+  {
+   "i": 8,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Vernon",
+   "year": 2018,
+   "issues": []
+  },
+  {
+   "i": 9,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Woods",
+   "year": 2016,
+   "issues": []
+  },
+  {
+   "i": 10,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Dris",
+   "year": 2015,
+   "issues": []
+  },
+  {
+   "i": 11,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Eerkes-Medrano",
+   "year": 2015,
+   "issues": []
+  },
+  {
+   "i": 12,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Eriksen",
+   "year": 2013,
+   "issues": []
+  },
+  {
+   "i": 13,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Horton",
+   "year": 2017,
+   "issues": []
+  },
+  {
+   "i": 14,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Hurley",
+   "year": 2018,
+   "issues": []
+  },
+  {
+   "i": 15,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Li",
+   "year": 2018,
+   "issues": []
+  },
+  {
+   "i": 16,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Rochman",
+   "year": 2018,
+   "issues": []
+  },
+  {
+   "i": 17,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Triebskorn",
+   "year": 2019,
+   "issues": []
+  },
+  {
+   "i": 18,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Wagner",
+   "year": 2014,
+   "issues": []
+  },
+  {
+   "i": 19,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Windsor",
+   "year": 2019,
+   "issues": []
+  },
+  {
+   "i": 20,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Adesope",
+   "year": 2017,
+   "issues": []
+  },
+  {
+   "i": 21,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Brown",
+   "year": 2014,
+   "issues": []
+  },
+  {
+   "i": 22,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Cepeda",
+   "year": 2006,
+   "issues": []
+  },
+  {
+   "i": 23,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Dunlosky",
+   "year": 2013,
+   "issues": []
+  },
+  {
+   "i": 24,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Karpicke",
+   "year": 2011,
+   "issues": []
+  },
+  {
+   "i": 25,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "McDaniel",
+   "year": 2007,
+   "issues": []
+  },
+  {
+   "i": 26,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Roediger",
+   "year": 2011,
+   "issues": []
+  },
+  {
+   "i": 27,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Roediger",
+   "year": 2006,
+   "issues": []
+  },
+  {
+   "i": 28,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Rowland",
+   "year": 2014,
+   "issues": []
+  },
+  {
+   "i": 29,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Yang",
+   "year": 2021,
+   "issues": []
+  },
+  {
+   "i": 30,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Ajunwa",
+   "year": 2020,
+   "issues": []
+  },
+  {
+   "i": 31,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Barocas",
+   "year": 2016,
+   "issues": []
+  },
+  {
+   "i": 32,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Bertrand",
+   "year": 2004,
+   "issues": []
+  },
+  {
+   "i": 33,
+   "truth": "ok",
+   "verdict": "notfound",
+   "label": "Not in Crossref",
+   "author": "Bogen",
+   "year": 2018,
+   "issues": [
+    "OpenAlex could not be searched just now, and Crossref has no work with this title. Conference papers, preprints and books are often only in OpenAlex, so retry later (or add a free OpenAlex key) before treating this as fabricated."
+   ]
+  },
+  {
+   "i": 34,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Chen",
+   "year": 2023,
+   "issues": []
+  },
+  {
+   "i": 35,
+   "truth": "ok",
+   "verdict": "notfound",
+   "label": "Not in Crossref",
+   "author": "Eubanks",
+   "year": 2018,
+   "issues": [
+    "OpenAlex could not be searched just now, and Crossref has no work with this title. Conference papers, preprints and books are often only in OpenAlex, so retry later (or add a free OpenAlex key) before treating this as fabricated."
+   ]
+  },
+  {
+   "i": 36,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Köchling",
+   "year": 2020,
+   "issues": []
+  },
+  {
+   "i": 37,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Mehrabi",
+   "year": 2021,
+   "issues": []
+  },
+  {
+   "i": 38,
+   "truth": "ok",
+   "verdict": "notfound",
+   "label": "Not in Crossref",
+   "author": "O'Neil",
+   "year": 2016,
+   "issues": [
+    "OpenAlex could not be searched just now, and Crossref has no work with this title. Conference papers, preprints and books are often only in OpenAlex, so retry later (or add a free OpenAlex key) before treating this as fabricated."
+   ]
+  },
+  {
+   "i": 39,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Raghavan",
+   "year": 2020,
+   "issues": []
+  },
+  {
+   "i": 40,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Bowler",
+   "year": 2010,
+   "issues": []
+  },
+  {
+   "i": 41,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Harlan",
+   "year": 2006,
+   "issues": []
+  },
+  {
+   "i": 42,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Heaviside",
+   "year": 2017,
+   "issues": []
+  },
+  {
+   "i": 43,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Hondula",
+   "year": 2015,
+   "issues": []
+  },
+  {
+   "i": 44,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Hsu",
+   "year": 2021,
+   "issues": []
+  },
+  {
+   "i": 45,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Oke",
+   "year": 1982,
+   "issues": []
+  },
+  {
+   "i": 46,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Patz",
+   "year": 2005,
+   "issues": []
+  },
+  {
+   "i": 47,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Reid",
+   "year": 2009,
+   "issues": []
+  },
+  {
+   "i": 48,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Stone",
+   "year": 2010,
+   "issues": []
+  },
+  {
+   "i": 49,
+   "truth": "ok",
+   "verdict": "verified",
+   "label": "Verified",
+   "author": "Tan",
+   "year": 2010,
+   "issues": []
+  }
+ ]
+}

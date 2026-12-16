@@ -12,7 +12,7 @@ for (const split of ['dev', 'train']) {
   // Same steps as ai.js checkClaim: off-topic -> unclear; the number guard turns "says otherwise"
   // and "may disagree" into "Numbers match" when every number in the claim is in one sentence.
   for (const r of j.rows) {
-    let v = r.off || !r.raw?.length ? { verdict: 'unclear' } : claimVerdict(r.raw.map(x => ({ entail: x.e, contra: x.c, sim: x.s })));
+    let v = r.off || !r.raw?.length ? { verdict: 'unclear' } : claimVerdict(r.raw.map(x => ({ entail: x.e, contra: x.c, sim: x.s, bg: !!x.b })));
     r.num = false;
     if (!r.off && r.nh && (v.verdict === 'contradicted' || v.maybe)) { v = { verdict: 'unclear' }; r.num = true; }
     r.got = v.verdict; r.maybe = !!v.maybe; cm[r.expect][r.got]++;

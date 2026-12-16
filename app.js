@@ -130,7 +130,7 @@ function claimChip(c, refs, results, ai) {
         chip = `<span class="chip ${t}">${esc(a.label)}</span>`;
         if (a.evidence) ev = `<blockquote class="evidence">${esc(a.evidence)}<small>closest abstract evidence · ${esc(res.match.source)}${a.verdict === 'supported' ? ` · model score: entails ${Math.round(a.p * 100)}%` : a.verdict === 'contradicted' || a.maybe ? ` · model score: contradicts ${Math.round(a.p * 100)}%` : ''}</small></blockquote>`;
         const more = (a.top || []).filter(t => t.sentence !== a.evidence);
-        if (more.length) ev += `<details class="more"><summary>Other passages the model read (${more.length})</summary>${more.map(t => `<p>${esc(t.sentence)} <small>entails ${Math.round(t.entail * 100)}% · contradicts ${Math.round(t.contra * 100)}%</small></p>`).join('')}</details>`;
+        if (more.length) ev += `<details class="more"><summary>Other passages the model read (${more.length})</summary>${more.map(t => `<p>${esc(t.sentence)} <small>${t.bg ? 'background, not counted · ' : ''}entails ${Math.round(t.entail * 100)}% · contradicts ${Math.round(t.contra * 100)}%</small></p>`).join('')}</details>`;
       }
       if (res.verdict !== 'verified') chip += ` <span class="chip warn">reference: ${esc(res.label)}</span>`;
     }

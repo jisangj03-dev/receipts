@@ -42,4 +42,4 @@ const summary = {
   real_support_wrongly_contradicted: `${cm.supported.contradicted}/${K.reduce((a, g) => a + cm.supported[g], 0)}`,
 };
 console.log(JSON.stringify(summary, null, 1));
-fs.writeFileSync(new URL(`results_scifact_${split}${process.env.TOPK ? "_k" + process.env.TOPK : ""}${process.env.NLI ? "_" + process.env.NLI.split("/").pop() : ""}.json`, import.meta.url), JSON.stringify({ summary, rows: pairs.map(({ id, doc, expect, got, raw, off, num, nh, maybe }) => ({ id, doc, expect, got, off, num, nh, maybe, raw: raw?.map(x => ({ e: +x.entail.toFixed(6), c: +x.contra.toFixed(6), s: +x.sim.toFixed(6) })) })) }, null, 1));
+fs.writeFileSync(new URL(`results_scifact_${split}${process.env.TOPK ? "_k" + process.env.TOPK : ""}${process.env.NLI ? "_" + process.env.NLI.split("/").pop() : ""}.json`, import.meta.url), JSON.stringify({ summary, rows: pairs.map(({ id, doc, expect, got, raw, off, num, nh, maybe }) => ({ id, doc, expect, got, off, num, nh, maybe, raw: raw?.map(x => ({ e: +x.entail.toFixed(6), c: +x.contra.toFixed(6), s: +x.sim.toFixed(6), ...(x.bg ? { b: 1 } : {}) })) })) }, null, 1));
