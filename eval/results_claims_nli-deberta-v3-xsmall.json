@@ -1,11 +1,11 @@
 {
  "summary": {
   "model": "Xenova/nli-deberta-v3-xsmall",
-  "accuracy": "13/18",
-  "sec_per_claim": "0.45",
+  "accuracy": "14/18",
+  "sec_per_claim": "0.29",
   "by_class": {
    "supported": "7/8",
-   "contradicted": "2/6",
+   "contradicted": "3/6",
    "unclear": "4/4"
   }
  },
@@ -34,7 +34,7 @@
    "claim": "Lecturing produced higher examination scores than active learning in STEM courses.",
    "got": "unclear",
    "p": 0.99,
-   "sim": 0.77,
+   "sim": 0.72,
    "evidence": "Heterogeneity analyses indicated that both results hold across the STEM disciplines, that active learning increases scores on concept inventories more than on course examinations, and that active learning appears effective across all class sizes--although the greatest effects are in small (n ≤ 50) classes."
   },
   {
@@ -43,7 +43,7 @@
    "claim": "Active learning doubles graduation rates for first-generation college students.",
    "got": "unclear",
    "p": 0,
-   "sim": 0.7,
+   "sim": 0.65,
    "evidence": "These results indicate that average examination scores improved by about 6% in active learning sections, and that students in classes with traditional lecturing were 1.5 times more likely to fail than were students in classes with active learning."
   },
   {
@@ -51,9 +51,9 @@
    "expect": "supported",
    "claim": "A majority of the citations produced by GPT-3.5 were fabricated.",
    "got": "contradicted",
-   "p": 0.97,
+   "p": 0.98,
    "sim": 0.83,
-   "evidence": "Within this set of documents, 55% of the GPT-3.5 citations but just 18% of the GPT-4 citations are fabricated."
+   "evidence": "Within this set of documents, 55% of the GPT-3.5 citations but just 18% of the GPT-4 citations are fabricated. Likewise, 43% of the real (non-fabricated) GPT-3.5 citations but just 24% of the real GPT-4 citations include substantive citation errors."
   },
   {
    "paper": "walters",
@@ -68,10 +68,10 @@
    "paper": "walters",
    "expect": "contradicted",
    "claim": "GPT-4 produced no fabricated citations at all.",
-   "got": "unclear",
+   "got": "contradicted",
    "p": 1,
-   "sim": 0.61,
-   "evidence": "We then searched multiple databases and websites to determine the prevalence of fabricated citations, to identify errors in the citations to non-fabricated papers, and to evaluate adherence to APA citation format."
+   "sim": 0.45,
+   "evidence": "Within this set of documents, 55% of the GPT-3.5 citations but just 18% of the GPT-4 citations are fabricated. Likewise, 43% of the real (non-fabricated) GPT-3.5 citations but just 24% of the real GPT-4 citations include substantive citation errors."
   },
   {
    "paper": "walters",
@@ -79,7 +79,7 @@
    "claim": "Fabricated citations are most common in medical literature reviews.",
    "got": "unclear",
    "p": 0,
-   "sim": 0.69,
+   "sim": 0.59,
    "evidence": "Within this set of documents, 55% of the GPT-3.5 citations but just 18% of the GPT-4 citations are fabricated."
   },
   {
@@ -97,8 +97,8 @@
    "claim": "Most published research findings are likely to be true.",
    "got": "contradicted",
    "p": 0.99,
-   "sim": 0.75,
-   "evidence": "There is increasing concern that most current published research findings are false. Simulations show that for most study designs and settings, it is more likely for a research claim to be false than true."
+   "sim": 0.66,
+   "evidence": "Simulations show that for most study designs and settings, it is more likely for a research claim to be false than true."
   },
   {
    "paper": "ioannidis",
@@ -106,7 +106,7 @@
    "claim": "Preregistration eliminates false findings in psychology.",
    "got": "unclear",
    "p": 0,
-   "sim": 0.47,
+   "sim": 0.42,
    "evidence": "There is increasing concern that most current published research findings are false."
   },
   {
@@ -115,7 +115,7 @@
    "claim": "Taking memory tests improved long-term retention more than restudying.",
    "got": "supported",
    "p": 0.81,
-   "sim": 0.75,
+   "sim": 0.7,
    "evidence": "However, on the delayed tests, prior testing produced substantially greater retention than studying, even though repeated studying increased students' confidence in their ability to remember the material."
   },
   {
@@ -142,9 +142,9 @@
    "claim": "Testing works only when students receive corrective feedback.",
    "why": "Abstract: tests were taken \"without feedback\" and still beat restudying on delayed tests (label corrected after review).",
    "got": "unclear",
-   "p": 0.86,
-   "sim": 0.64,
-   "evidence": "In two experiments, students studied prose passages and took one or three immediate free-recall tests, without feedback, or restudied the material the same number of times as the students who received tests."
+   "p": 0.16,
+   "sim": 0.5,
+   "evidence": "We studied this effect with educationally relevant materials and investigated whether testing facilitates learning only because tests offer an opportunity to restudy material."
   },
   {
    "paper": "hattie",
@@ -170,7 +170,7 @@
    "claim": "Written feedback is twice as effective as verbal feedback.",
    "got": "unclear",
    "p": 0,
-   "sim": 0.58,
+   "sim": 0.55,
    "evidence": "Finally, this analysis is used to suggest ways in which feedback can be used to enhance its effectiveness in classrooms."
   }
  ]

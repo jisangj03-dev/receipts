@@ -13,6 +13,9 @@ const OA_HOST = 'https://api.openalex.org/';
 async function fetchJson(url) {
   if (sampleCache && url in sampleCache) return sampleCache[url];
   if (memo.has(url)) return memo.get(url);
+  // Answers are kept on this device for a week, so re-checking a list spends no OpenAlex budget.
+  const stored = (() => { try { const v = JSON.parse(localStorage.getItem('rc:' + url)); return v && Date.now() - v.t < 7 * 864e5 ? v.j : null; } catch { return null; } })();
+  if (stored) { memo.set(url, stored); return stored; }
   const key = url.startsWith(OA_HOST) && localStorage.getItem('oakey');
   for (let attempt = 0; attempt < 3; attempt++) {
     const r = await fetch(key ? `${url}&api_key=${encodeURIComponent(key)}` : url);
@@ -24,7 +27,9 @@ async function fetchJson(url) {
     }
     if (r.status === 429 && url.startsWith(OA_HOST)) oaLimited = true;
     if (!r.ok) throw new Error(`HTTP ${r.status} from ${new URL(url).host}`);
-    const j = await r.json(); memo.set(url, j); return j;
+    const j = await r.json(); memo.set(url, j);
+    try { localStorage.setItem('rc:' + url, JSON.stringify({ t: Date.now(), j })); } catch { /* storage full: skip */ }
+    return j;
   }
   throw new Error('Rate limited — try again in a minute');
 }

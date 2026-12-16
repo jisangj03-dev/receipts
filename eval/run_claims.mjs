@@ -11,6 +11,13 @@ for (const v of Object.values(cache)) for (const w of (v.results || (v.title ? [
   if (!w.title || !w.abstract_inverted_index) continue;
   for (const [k, t] of Object.entries(ds.papers)) if (!abstracts[k] && norm(w.title) === norm(t)) abstracts[k] = invertedToText(w.abstract_inverted_index);
 }
+// Abstracts are not stored in this repository: any not in cache.json are fetched live from OpenAlex.
+for (const [k, t] of Object.entries(ds.papers)) {
+  if (abstracts[k]) continue;
+  const r = await fetch(`https://api.openalex.org/works?filter=title.search:${encodeURIComponent(t.replace(/[,:]/g, ' '))}&select=title,abstract_inverted_index&per_page=10`);
+  const w = r.ok && (await r.json()).results.find(w => norm(w.title) === norm(t) && w.abstract_inverted_index);
+  if (w) abstracts[k] = invertedToText(w.abstract_inverted_index); else console.log('no abstract found for', k);
+}
 const nli = process.argv[2] || MODELS.nli;
 const t0 = Date.now();
 const ai = await createAI(T, { nli });

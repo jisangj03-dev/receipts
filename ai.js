@@ -1,5 +1,5 @@
 // Claim-vs-abstract checking with two small open models, run locally
-// (browser: WebGPU/WASM via transformers.js; Node: onnxruntime) — no API, no upload.
+// (browser: WebAssembly via transformers.js; Node: onnxruntime) — no API, no upload.
 //  1. all-MiniLM-L6-v2 embeddings measure how close each abstract sentence is to the claim's topic.
 //  2. nli-deberta-v3 (natural language inference) scores whether each sentence
 //     entails or contradicts the claim.

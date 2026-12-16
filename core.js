@@ -399,7 +399,7 @@ export async function checkReference(ref, fetchJson) {
   // Same title, none of the cited authors and a different year: as likely a namesake, review or reprint
   // as a mis-cited paper. Say so, and offer no "corrected" citation.
   if (ref.firstAuthor && best.c.authors.length && !best.am.any && best.yOk === false) return { ...result, verdict: 'otherwork', label: 'Same title, different work?',
-    issues: [...(doiIssue ? [doiIssue] : []), `The only record with this title is by ${authorsList} (${best.c.year}), not ${ref.firstAuthor} (${ref.year}). Either your entry has the wrong authors and year, or that record is a different work with the same title (a review, reprint or namesake), and the work you cited is not indexed. Check before changing your citation.`] };
+    issues: [...(doiIssue ? [doiIssue] : []), `The closest record with this title is by ${authorsList} (${best.c.year}), not ${ref.firstAuthor} (${ref.year}). Either your entry has the wrong authors and year, or that record is a different work with the same title (a review, reprint or namesake), and the work you cited is not indexed. Check before changing your citation.`] };
   const issues = [];
   if (ref.firstAuthor && !best.am.first && best.c.authors.length) issues.push(best.am.any
     ? `${ref.firstAuthor} is an author, but not the first author (first author: ${best.c.authors[0]}).`
@@ -421,8 +421,10 @@ export const CLAIM = { entail: 0.3, contra: 0.95, margin: 0.9, sim: 0.55 };
 export function claimVerdict(scores, P = CLAIM) {
   // scores: [{entail, contra, sentence, sim}]
   if (!scores.length) return { verdict: 'noabstract', label: 'No abstract to check' };
-  const top = k => scores.reduce((a, b) => (b[k] > a[k] ? b : a));
-  const e = top('entail'), c = top('contra');
+  const top = (k, xs = scores) => xs.reduce((a, b) => (b[k] > a[k] ? b : a), { [k]: 0, sentence: '' });
+  // Only passages on the claim's topic can outweigh a support or be shown as a possible disagreement:
+  // an off-topic sentence ("We used Adam with β1 = 0.9") contradicting the claim means nothing.
+  const e = top('entail'), c = top('contra', scores.filter(s => (s.sim ?? 1) >= P.sim));
   if (e.entail >= P.entail && e.entail >= c.contra) return { verdict: 'supported', label: 'Supported by abstract', evidence: e.sentence, p: e.entail };
   const strong = scores.filter(s => s.contra >= P.contra && (s.sim ?? 1) >= P.sim);
   if (strong.length) {

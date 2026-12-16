@@ -6,14 +6,14 @@
   "sec_per_pair": "0.33",
   "confusion_rows_expected_cols_got": {
    "supported": {
-    "supported": 167,
+    "supported": 173,
     "contradicted": 16,
-    "unclear": 187
+    "unclear": 181
    },
    "contradicted": {
-    "supported": 14,
+    "supported": 17,
     "contradicted": 92,
-    "unclear": 88
+    "unclear": 85
    },
    "unclear": {
     "supported": 13,
@@ -21,15 +21,38 @@
     "unclear": 320
    }
   },
-  "accuracy": "579/919",
+  "accuracy": "585/919",
   "contradicted_precision": "92/130",
-  "supported_precision": "167/194",
+  "supported_precision": "173/203",
   "may_disagree_by_expected": {
-   "supported": 61,
-   "contradicted": 43,
-   "unclear": 63
+   "supported": 47,
+   "contradicted": 37,
+   "unclear": 27
   },
-  "real_support_wrongly_contradicted": "16/370"
+  "real_support_wrongly_contradicted": "16/370",
+  "shown_by_expected": {
+   "supported": {
+    "supported": 173,
+    "says_otherwise": 16,
+    "may_disagree": 47,
+    "numbers_match": 7,
+    "not_stated": 127
+   },
+   "contradicted": {
+    "supported": 17,
+    "says_otherwise": 92,
+    "may_disagree": 37,
+    "numbers_match": 13,
+    "not_stated": 35
+   },
+   "unclear": {
+    "supported": 13,
+    "says_otherwise": 22,
+    "may_disagree": 27,
+    "numbers_match": 7,
+    "not_stated": 286
+   }
+  }
  },
  "rows": [
   {
@@ -232,7 +255,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.001407,
@@ -360,7 +383,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.00267,
@@ -1448,7 +1471,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.008814,
@@ -2020,11 +2043,11 @@
    "id": 85,
    "doc": 7521113,
    "expect": "supported",
-   "got": "unclear",
+   "got": "supported",
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.857158,
@@ -2084,11 +2107,11 @@
    "id": 86,
    "doc": 7521113,
    "expect": "supported",
-   "got": "unclear",
+   "got": "supported",
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.857158,
@@ -2216,7 +2239,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.001862,
@@ -2440,7 +2463,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.000314,
@@ -3848,7 +3871,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.013121,
@@ -4296,7 +4319,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.007876,
@@ -4520,7 +4543,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.005837,
@@ -5926,7 +5949,7 @@
    "expect": "supported",
    "got": "unclear",
    "off": false,
-   "num": true,
+   "num": false,
    "nh": true,
    "maybe": false,
    "raw": [
@@ -6696,7 +6719,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.009832,
@@ -7464,7 +7487,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.013497,
@@ -7592,7 +7615,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.007382,
@@ -8360,7 +8383,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.003838,
@@ -8392,7 +8415,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.003986,
@@ -8424,7 +8447,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.014272,
@@ -8808,7 +8831,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.010789,
@@ -9128,7 +9151,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.008151,
@@ -9672,7 +9695,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.013115,
@@ -11336,7 +11359,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.046195,
@@ -11496,7 +11519,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.031594,
@@ -11752,7 +11775,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.001623,
@@ -12040,7 +12063,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.000946,
@@ -12484,11 +12507,11 @@
    "id": 607,
    "doc": 4506414,
    "expect": "supported",
-   "got": "unclear",
+   "got": "supported",
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.963717,
@@ -12552,7 +12575,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.028139,
@@ -12584,7 +12607,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.000811,
@@ -13128,7 +13151,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.041072,
@@ -13220,11 +13243,11 @@
    "id": 643,
    "doc": 15535511,
    "expect": "supported",
-   "got": "unclear",
+   "got": "supported",
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.935505,
@@ -13510,7 +13533,7 @@
    "expect": "unclear",
    "got": "unclear",
    "off": false,
-   "num": true,
+   "num": false,
    "nh": true,
    "maybe": false,
    "raw": [
@@ -14408,7 +14431,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.000155,
@@ -14632,7 +14655,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.001129,
@@ -14728,7 +14751,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.003781,
@@ -14760,7 +14783,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.023062,
@@ -17224,7 +17247,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.000358,
@@ -17352,7 +17375,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.000335,
@@ -17448,7 +17471,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.001425,
@@ -17480,7 +17503,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.001653,
@@ -17896,7 +17919,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.008751,
@@ -17928,7 +17951,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.003984,
@@ -18660,11 +18683,11 @@
    "id": 927,
    "doc": 16390264,
    "expect": "contradicted",
-   "got": "unclear",
+   "got": "supported",
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.00191,
@@ -19144,7 +19167,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.004713,
@@ -19176,7 +19199,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.001635,
@@ -20552,7 +20575,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.000471,
@@ -20584,7 +20607,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.002139,
@@ -20676,11 +20699,11 @@
    "id": 998,
    "doc": 16472469,
    "expect": "contradicted",
-   "got": "unclear",
+   "got": "supported",
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.009294,
@@ -21384,7 +21407,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.000802,
@@ -22248,7 +22271,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.000292,
@@ -22916,11 +22939,11 @@
    "id": 1097,
    "doc": 26851674,
    "expect": "supported",
-   "got": "unclear",
+   "got": "supported",
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.447216,
@@ -23656,7 +23679,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.206484,
@@ -24040,7 +24063,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.028175,
@@ -25000,7 +25023,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.007335,
@@ -26212,11 +26235,11 @@
    "id": 1255,
    "doc": 16939583,
    "expect": "supported",
-   "got": "unclear",
+   "got": "supported",
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.923647,
@@ -26664,7 +26687,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.000147,
@@ -27880,7 +27903,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.001949,
@@ -28772,11 +28795,11 @@
    "id": 1386,
    "doc": 306006,
    "expect": "contradicted",
-   "got": "unclear",
+   "got": "supported",
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.783758,
@@ -28808,7 +28831,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.000966,
@@ -29320,7 +29343,7 @@
    "off": false,
    "num": false,
    "nh": false,
-   "maybe": true,
+   "maybe": false,
    "raw": [
     {
      "e": 0.000836,
