@@ -7,7 +7,7 @@ const tone = { verified: 'ok', mismatch: 'warn', partial: 'warn', otherwork: 'wa
 const stampText = { verified: 'Verified', mismatch: 'Wrong details', partial: 'Close match', otherwork: 'Same title, different work?', retracted: 'Retracted', notfound: 'No record', web: 'Not checked', error: 'Lookup failed' };
 
 // ---- network: bundled answers for the built-in sample, then the live APIs ----
-let sampleCache = null, oaLimited = false;
+let sampleCache = null, oaLimited = false, oaLeft = null;
 const memo = new Map();
 const OA_HOST = 'https://api.openalex.org/';
 async function fetchJson(url) {
@@ -26,6 +26,9 @@ async function fetchJson(url) {
       if (attempt === 0 || (wait && wait <= 60)) { await new Promise(res => setTimeout(res, attempt === 0 ? 1500 : (wait + 1) * 1000)); continue; }
     }
     if (r.status === 429 && url.startsWith(OA_HOST)) oaLimited = true;
+    // OpenAlex reports the budget left for this network (or key) and what a title search costs.
+    const left = +r.headers.get('X-RateLimit-Remaining'), cost = +r.headers.get('X-RateLimit-Credits-Required');
+    if (r.ok && url.includes('title.search') && r.headers.has('X-RateLimit-Remaining') && cost > 0) oaLeft = Math.floor(left / cost);
     if (!r.ok) throw new Error(`HTTP ${r.status} from ${new URL(url).host}`);
     const j = await r.json(); memo.set(url, j);
     try { localStorage.setItem('rc:' + url, JSON.stringify({ t: Date.now(), j })); } catch { /* storage full: skip */ }
@@ -152,6 +155,7 @@ function render(st) {
   const notes = [];
   if (link.dangling.length) notes.push(`<p class="note"><b>${link.dangling.length} in-text citation${link.dangling.length > 1 ? 's point' : ' points'} to nothing in the reference list:</b> ${link.dangling.map(d => esc(d.cite)).join(', ')}.</p>`);
   if (oaLimited) notes.push(`<p class="note"><b>OpenAlex is not answering title searches from your network right now</b> (its free daily budget is used up, or it is busy). Title searches now use Crossref alone and may be less accurate. Add your own free OpenAlex key above, or try again after midnight UTC.</p>`);
+  else if (oaLeft !== null && oaLeft < 50) notes.push(`<p class="note"><b>About ${oaLeft} OpenAlex title search${oaLeft === 1 ? ' is' : 'es are'} left today for your network</b> (a free daily budget shared by everyone on it). After that, title searches use Crossref alone. Answers already checked are kept on this device for a week.</p>`);
   if (claims.length && link.unused.length) notes.push(`<p class="note"><b>${link.unused.length} reference${link.unused.length > 1 ? 's are' : ' is'} never cited in the text:</b> ${link.unused.map(id => { const r = refs.find(x => x.id === id); return `[${r.num}] ${esc(r.firstAuthor || '')} ${esc(r.year || '')}`; }).join(', ')}.</p>`);
   $('#notes').innerHTML = notes.join('');
   $('#claims').innerHTML = claims.length ? claims.map(c => `<li class="claim"><q>${esc(c.sentence)}</q>${claimChip(c, refs, results, ai) || '<div class="row"><span class="chip bad">Not in reference list</span></div>'}</li>`).join('')
@@ -186,6 +190,7 @@ async function run(e) {
   const refs = parseReferences($('#refs').value);
   const claims = extractCitations($('#text').value).map((c, idx) => ({ ...c, idx }));
   if (!refs.length && !claims.length) { $('#refs').focus(); return; }
+  oaLimited = false; // re-learned from this run's answers
   const link = linkCitations(claims, refs);
   const st = state = { refs, claims, link, results: new Map(), ai: new Map() };
   $('#out').hidden = false; $('#go').disabled = true; $('#go').textContent = 'Checking…';
