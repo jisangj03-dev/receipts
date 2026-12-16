@@ -61,12 +61,15 @@ textarea:focus-visible, .btn:focus-visible, input:focus-visible + span { outline
 
 [hidden] { display: none !important; }
 .out { display: grid; gap: 16px; }
-.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); border: 1.5px solid var(--ink); border-radius: var(--r); background: var(--paper-2); overflow: hidden; }
-.summary div { padding: 14px 16px; border-right: 1.5px dashed var(--line); }
-.summary div:last-child { border-right: 0; }
-.summary b { display: block; font: 800 34px/1 var(--display); }
+.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); border: 1.5px solid var(--ink); border-radius: var(--r); background: var(--paper-2); overflow: hidden; }
+.summary > div { padding: 14px 16px; border-right: 1.5px dashed var(--line); }
+.summary > div:last-child { border-right: 0; }
+.summary h3 { margin: 0 0 8px; font: 800 17px/1.2 var(--display); }
+.summary p { margin: 0 0 6px; display: flex; gap: 8px; align-items: baseline; }
+.summary b { font: 800 28px/1 var(--display); min-width: 1.2em; }
 .summary span { font-size: 13.5px; color: var(--ink-2); }
-.summary .ok b { color: var(--ok); } .summary .warn b { color: var(--warn); } .summary .bad b { color: var(--bad); }
+.summary .none { font-size: 13.5px; color: var(--ink-2); }
+.summary .ok h3, .summary .ok b { color: var(--ok); } .summary .warn h3, .summary .warn b { color: var(--warn); } .summary .bad h3, .summary .bad b { color: var(--bad); }
 
 .note { border-left: 4px solid var(--warn); background: var(--warn-bg); padding: 10px 14px; border-radius: 0 var(--r) var(--r) 0; font-size: 15px; margin: 0 0 8px; }
 .ai-status { font: 14px var(--mono); color: var(--ink-2); }
@@ -120,3 +123,4 @@ textarea:focus-visible, .btn:focus-visible, input:focus-visible + span { outline
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 #out, #how, #limits { scroll-margin-top: 84px; }
+@media (max-width: 640px) { .summary > div { border-right: 0; border-bottom: 1.5px dashed var(--line); } .summary > div:last-child { border-bottom: 0; } }

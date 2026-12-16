@@ -9,6 +9,7 @@ jobs:
         with:
           node-version: 22
       - run: node eval/parse_test.mjs
+      - run: node eval/run_baseline.mjs
   famous:
     # The page's model and rules on sentences a reader is likely to try first (famous papers).
     runs-on: ubuntu-latest

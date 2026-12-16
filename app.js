@@ -144,14 +144,29 @@ function render(st) {
   const { refs, results, claims, link, ai } = st;
   const v = k => [...results.values()].filter(r => r.verdict === k).length;
   const aiv = k => [...ai.values()].filter(a => a.verdict === k).length;
-  $('#summary').innerHTML = [
-    ['ok', v('verified'), `of ${refs.length} references verified`],
-    ['warn', v('mismatch'), 'real, but cited with wrong details'],
-    ['warn', v('partial') + v('otherwork'), 'only a near or namesake match: check by hand'],
-    ['bad', v('notfound') + v('retracted'), 'not found in any index, or retracted'],
-    ['ok', aiv('supported'), 'claims backed by the abstract'],
-    ['warn', claims.filter(c => !c.links.length || c.links.some(l => { const a = ai.get(c.idx + ':' + l.ref), r = results.get(l.ref); return a?.verdict === 'contradicted' || a?.maybe || a?.numbersMatch || ['notfound', 'retracted'].includes(r?.verdict); })).length, 'claims to re-read: the abstract may disagree, or the source is missing or retracted'],
-  ].map(([t, n, s]) => `<div class="${t}"><b>${n}</b><span>${s}</span></div>`).join('');
+  // Three groups first: what looks fine, what to read yourself, what is a problem. Zero lines are left out.
+  const claimHas = f => claims.filter(c => c.links.some(l => f(ai.get(c.idx + ':' + l.ref), results.get(l.ref)))).length;
+  const R = 'reference', C = 'claim', dis = claimHas(a => a?.verdict === 'contradicted' || a?.maybe || a?.numbersMatch);
+  const tiers = [ // [count, noun, rest of the line]
+    ['ok', 'Looks fine', [[v('verified'), null, `of ${refs.length} references verified`], [aiv('supported'), C, 'backed by the abstract']]],
+    ['warn', 'Read it yourself', [
+      [v('mismatch'), R, 'real, but cited with wrong details'],
+      [v('partial') + v('otherwork'), R, 'with only a near or namesake match'],
+      [dis, C, 'the abstract may disagree with'],
+      [claimHas(a => a?.verdict === 'unclear' && !a.maybe && !a.numbersMatch), C, 'the abstract does not state: open the paper'],
+    ]],
+    ['bad', 'Problem', [
+      [v('notfound'), R, 'not found in any index'],
+      [v('retracted'), R, 'retracted'],
+      [link.dangling.length, 'in-text citation', 'with no reference'],
+      [claimHas((a, r) => ['notfound', 'retracted'].includes(r?.verdict)), C, 'resting on a missing or retracted source'],
+    ]],
+  ];
+  $('#summary').innerHTML = tiers.map(([t, name, rows]) => {
+    const shown = rows.filter(([n], i) => n || (t === 'ok' && i === 0));
+    const line = ([n, noun, rest]) => `<p><b>${n}</b> <span>${noun ? noun + (n === 1 ? '' : 's') + ' ' : ''}${rest}</span></p>`;
+    return `<div class="${t}"><h3>${name}</h3>${shown.length ? shown.map(line).join('') : '<p class="none">nothing here</p>'}</div>`;
+  }).join('');
   const notes = [];
   if (link.dangling.length) notes.push(`<p class="note"><b>${link.dangling.length} in-text citation${link.dangling.length > 1 ? 's point' : ' points'} to nothing in the reference list:</b> ${link.dangling.map(d => esc(d.cite)).join(', ')}.</p>`);
   if (oaLimited) notes.push(`<p class="note"><b>OpenAlex is not answering title searches from your network right now</b> (its free daily budget is used up, or it is busy). Title searches now use Crossref alone and may be less accurate. Add your own free OpenAlex key above, or try again after midnight UTC.</p>`);
@@ -246,3 +261,8 @@ $('#dl').addEventListener('click', () => {
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 });
 $('#copy').addEventListener('click', e => { if (state) { navigator.clipboard.writeText($('#summary').innerText.replace(/\n(?=\D)/g, ' ').replace(/\n/g, ' · ')); e.target.textContent = 'Copied'; } });
+
+// On a data-saver or slow connection, start with references only: the AI needs a 147 MB first download.
+// Lookups are kept on the device, so ticking the box afterwards and checking again costs no new searches.
+const conn = navigator.connection;
+if (conn && (conn.saveData || ['slow-2g', '2g', '3g'].includes(conn.effectiveType))) $('#useAI').checked = false;

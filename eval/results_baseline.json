@@ -1,0 +1,48 @@
+{
+ "hand-built set": {
+  "real": {
+   "n": 20,
+   "receipts_flagged": 0,
+   "plain_flagged": 0
+  },
+  "chimera": {
+   "n": 10,
+   "receipts_flagged": 10,
+   "plain_flagged": 0
+  },
+  "fabricated": {
+   "n": 10,
+   "receipts_flagged": 10,
+   "plain_flagged": 10
+  },
+  "wrongdoi": {
+   "n": 3,
+   "receipts_flagged": 3,
+   "plain_flagged": 1
+  }
+ },
+ "random sample + altered copies": {
+  "real": {
+   "n": 24,
+   "receipts_flagged": 0,
+   "plain_flagged": 0
+  },
+  "chimera": {
+   "n": 24,
+   "receipts_flagged": 24,
+   "plain_flagged": 0
+  }
+ },
+ "chatbot list (Haiku)": {
+  "real": {
+   "n": 47,
+   "receipts_flagged": 0,
+   "plain_flagged": 0
+  },
+  "wrongdoi": {
+   "n": 2,
+   "receipts_flagged": 2,
+   "plain_flagged": 0
+  }
+ }
+}

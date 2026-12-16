@@ -40,11 +40,11 @@
       </div>
       <label class="toggle">
         <input type="checkbox" id="useAI" checked>
-        <span>Check claims with on-device AI <small>first run downloads about 147 MB (two open models and their runtime), then the browser caches them. Reference checks work without it.</small></span>
+        <span>Check claims with on-device AI <small>first run downloads about 147 MB (two open models and their runtime), then the browser caches them. Reference checks work without it, and it starts unticked on a data-saver or slow connection.</small></span>
       </label>
       <details class="opts">
         <summary>Own OpenAlex key (optional)</summary>
-        <label for="oakey">Without a key, OpenAlex shares a free budget of about 100 title searches a day between everyone on your network. A free personal key from <a href="https://openalex.org" rel="noopener">openalex.org</a> gives you your own. It is kept only in this browser and sent only to OpenAlex.</label>
+        <label for="oakey">Without a key, OpenAlex shares a free budget of about 100 title searches a day between everyone on your network. A free personal key gives you your own, ten times larger: make an account at <a href="https://openalex.org" rel="noopener">openalex.org</a> (about 30 seconds) and copy the key from Settings → API key. It is kept only in this browser and sent only to OpenAlex.</label>
         <input id="oakey" type="password" spellcheck="false" placeholder="paste key">
       </details>
       <div class="actions">
@@ -86,11 +86,11 @@
       <li><b>Numbers.</b> The small on-device model is weak with numbers: it may miss that “55%” means “a majority”, and it can misread “55% of A but 18% of B”. So Receipts never says “contradicted” when every number in the claim appears together in one abstract sentence — it says “Numbers match — check wording” and shows that sentence.</li>
       <li><b>Search budget.</b> Without a key, OpenAlex allows about 100 title searches a day per network, shared with everyone on it (a campus network may already have used them). Receipts warns when fewer than 50 are left; when it runs out, it says so and searches Crossref alone, which is less accurate. DOI lookups and the built-in sample are not affected, and answers are kept on your device for a week, so re-checking the same list uses no searches.</li>
       <li><b>Web pages and grey literature</b> are listed but not judged. <b>Abstracts</b> are missing for some papers (often from publishers that do not share them); those claims show “No abstract in the index”.</li>
-      <li><b>Scores are model scores.</b> The percentages are raw model outputs, not calibrated probabilities. The cut-offs for “says otherwise” were chosen on SciFact’s train split by a fixed rule; the dev split reported here was not used to pick them, although an earlier dev result is what showed the first cut-offs were poor.</li>
-      <li><b>Where things load from.</b> No server of our own: the page loads Transformers.js and the ONNX Runtime WebAssembly file from jsDelivr, the two models from Hugging Face and its fonts from Fontshare.</li>
+      <li><b>Scores are model scores.</b> The percentages are raw model outputs, not calibrated probabilities. The cut-offs for “says otherwise” were chosen on SciFact’s train split by a fixed rule; the dev split reported here was not used to pick them, although an earlier dev result is what showed the first cut-offs were poor. The benchmark scores were measured in Node with the same models; the page runs them in WebAssembly and its scores differ by a few points (the sample’s laptop claim: 60% in Node, 76% here), so a passage near a cut-off can get a different verdict.</li>
+      <li><b>Where things load from.</b> No server of my own: the page loads Transformers.js and the ONNX Runtime WebAssembly file from jsDelivr, the two models from Hugging Face and its fonts from Fontshare.</li>
       <li><b>Not an AI-writing detector.</b> Receipts never guesses who or what wrote a text. A flagged reference is a conversation starter, never evidence of misconduct on its own.</li>
     </ul>
-    <p class="bench">Tested in the repository: references 43/43 on hand-built cases (20 real, 10 wrong-author/year “chimeras”, 10 invented, 3 wrong DOIs), 48/48 on a random Crossref sample with 24 single-error chimeras, 49/49 on a reference list a chatbot wrote from memory, and 96 of 100 verified (the rest “Not in Crossref”, none called wrong) on lists from two larger chatbots; claims 213/340 on the independent SciFact benchmark. <a href="https://github.com/jisangj03-dev/receipts#evaluation">See the evaluation</a>.</p>
+    <p class="bench">Tested in the repository: references 43/43 on hand-built cases (20 real, 10 wrong-author/year “chimeras”, 10 invented, 3 wrong DOIs), 48/48 on a random Crossref sample with 24 single-error chimeras, 49/49 on a reference list a chatbot wrote from memory, and 96 of 100 verified (the rest “Not in Crossref”, none called wrong) on lists from two larger chatbots. On the same references, a plain “does it exist?” check caught 0 of 34 chimeras and 1 of 5 wrong DOIs. Claims: 213/340 on the independent SciFact benchmark. <a href="https://github.com/jisangj03-dev/receipts#evaluation">See the evaluation</a>.</p>
   </section>
 </main>
 
