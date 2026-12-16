@@ -80,8 +80,70 @@ export function isWebSource(raw) {
 
 // Split a pasted reference list into entries. Accepts numbered lists ([1], 1.)
 // or one reference per line / paragraph.
+// ---- BibTeX / RIS: turned into APA-like lines, then parsed like any pasted list ----
+const ACC = { '`': '\u0300', "'": '\u0301', '^': '\u0302', '~': '\u0303', '"': '\u0308', '=': '\u0304', '.': '\u0307' };
+const unTex = v => v.replace(/\\([`'^"~=.])\{?([A-Za-z])\}?/g, (_, a, c) => (c + ACC[a]).normalize('NFC')).replace(/\\&/g, '&').replace(/[{}]/g, '').replace(/\s+/g, ' ').trim();
+function apaLine(f) {
+  const names = f.authors.map(a => {
+    const [last, first = ''] = a.includes(',') ? a.split(/,\s*/) : [a.split(' ').pop(), a.split(' ').slice(0, -1).join(' ')];
+    const ini = first.split(/[\s.-]+/).filter(Boolean).map(x => x[0] + '.').join(' ');
+    return ini ? `${last}, ${ini}` : last;
+  });
+  const au = names.length > 1 ? names.slice(0, -1).join(', ') + ', & ' + names.at(-1) : names[0] || '';
+  const vol = f.volume ? `, ${f.volume}${f.issue ? `(${f.issue})` : ''}` : '';
+  const pages = f.pages ? `, ${f.pages.replace(/-+/, '–')}` : '';
+  const doi = f.doi ? ` https://doi.org/${f.doi.replace(/^https?:\/\/(dx\.)?doi\.org\//i, '')}` : '';
+  return `${au} (${f.year || 'n.d.'}). ${f.title}.${f.venue ? ` ${f.venue}${vol}${pages}.` : ''}${doi}`;
+}
+function fromBibtex(t) {
+  const out = [];
+  for (const m of t.matchAll(/@(\w+)\s*\{\s*[^,]*,/g)) {
+    if (/^(comment|string|preamble)$/i.test(m[1])) continue;
+    const f = {};
+    let i = m.index + m[0].length;
+    while (i < t.length) {
+      const k = /^\s*([\w-]+)\s*=\s*/.exec(t.slice(i, i + 80)); if (!k) break;
+      i += k[0].length;
+      let v = '';
+      if (t[i] === '{') { let d = 0, j = i; for (; j < t.length; j++) { if (t[j] === '{') d++; else if (t[j] === '}' && --d === 0) break; } v = t.slice(i + 1, j); i = j + 1; }
+      else if (t[i] === '"') { const j = t.indexOf('"', i + 1); v = t.slice(i + 1, j); i = j + 1; }
+      else { const r = /^[^,}\s]+/.exec(t.slice(i)); v = r ? r[0] : ''; i += v.length; }
+      f[k[1].toLowerCase()] = unTex(v);
+      const c = /^\s*,?/.exec(t.slice(i)); i += c[0].length;
+      if (/^\s*\}/.test(t.slice(i))) break;
+    }
+    if (!f.title) continue;
+    out.push(apaLine({ authors: (f.author || '').split(/\s+and\s+/).map(a => a.trim()).filter(Boolean), year: (f.year || f.date || '').slice(0, 4),
+      title: f.title, venue: f.journal || f.journaltitle || f.booktitle || f.publisher || '', volume: f.volume, issue: f.number || f.issue, pages: f.pages, doi: f.doi }));
+  }
+  return out;
+}
+function fromRis(t) {
+  const out = []; let f = null;
+  for (const line of t.split('\n')) {
+    const m = /^([A-Z][A-Z0-9])  -\s?(.*)$/.exec(line.trim().length ? line : ''); if (!m) continue;
+    const [, tag, v] = m;
+    if (tag === 'TY') f = { authors: [] };
+    else if (!f) continue;
+    else if (tag === 'ER') { if (f.title) out.push(apaLine(f)); f = null; }
+    else if (/^A[U1]$/.test(tag)) f.authors.push(v.trim());
+    else if (/^(PY|Y1|DA)$/.test(tag) && !f.year) f.year = (v.match(/\d{4}/) || [''])[0];
+    else if (/^(TI|T1)$/.test(tag)) f.title = v.trim();
+    else if (/^(JO|JF|T2|JA)$/.test(tag) && !f.venue) f.venue = v.trim();
+    else if (tag === 'VL') f.volume = v.trim(); else if (tag === 'IS') f.issue = v.trim();
+    else if (tag === 'SP') f.pages = v.trim(); else if (tag === 'EP' && f.pages) f.pages += '–' + v.trim();
+    else if (tag === 'DO') f.doi = v.trim();
+  }
+  return out;
+}
+export function fromBibOrRis(text) {
+  if (/@\w+\s*\{[^,]*,/.test(text)) { const r = fromBibtex(text); if (r.length) return r.join('\n\n'); }
+  if (/^TY  - /m.test(text)) { const r = fromRis(text); if (r.length) return r.join('\n\n'); }
+  return text;
+}
+
 export function parseReferences(text) {
-  const t = (text || '').replace(/\r/g, '').trim();
+  const t = fromBibOrRis((text || '').replace(/\r/g, '')).trim();
   if (!t) return [];
   let parts;
   if (/^\s*\[\d+\]/m.test(t)) parts = t.split(/\n?\s*(?=\[\d+\]\s)/);

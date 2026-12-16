@@ -52,7 +52,7 @@ The claim check runs only on a record that is the cited paper (Verified, or real
 
 | Step | What runs | Where |
 |---|---|---|
-| Parse | Rule-based parser for APA, MLA, IEEE, Harvard, Vancouver; extracts numeric `[1–3]` / `(1)`, parenthetical `(A, 2020; B & C, 2019)`, MLA `(Smith 12)` and narrative `Smith et al. (2020)` citations | browser |
+| Parse | Rule-based parser for APA, MLA, IEEE, Harvard, Vancouver, plus BibTeX and RIS entries (turned into APA-like lines first); extracts numeric `[1–3]` / `(1)`, parenthetical `(A, 2020; B & C, 2019)`, MLA `(Smith 12)` and narrative `Smith et al. (2020)` citations | browser |
 | Find | OpenAlex DOI lookup → title search (sorted by citations); Crossref bibliographic search with title, first author and year | public APIs |
 | Match | Score = title word overlap × 0.7 + first author 0.15 (listed but not first: 0.07) + year ±1 0.15 + a tiny citation-count tie-break; corrections, errata, replies, comments and book reviews (or a record whose title names the cited author) −0.4 and never taken as the cited paper. Title overlap is an F1 score over title words without common stop words; verdict thresholds 0.85 and 0.6 | browser |
 | Retrieve evidence | `all-MiniLM-L6-v2` sentence embeddings pick the 3 abstract sentences closest to the claim | browser (Web Worker) |

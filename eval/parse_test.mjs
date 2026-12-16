@@ -118,4 +118,17 @@ r = await checkReference(one('Smith, J. (2020). A study of things that matter. J
 assert.equal(r.verdict, 'error');
 // A sentence that starts in lower case after a citation is still a new sentence
 assert.equal(splitSentences('Fast thinking misleads (Kahneman, 2011). t-SNE maps high-dimensional data (van der Maaten & Hinton, 2008).').length, 2);
+// An article whose subtitle names its own author is not a review of it
+r = await checkReference(one('Corry, P. (2004). A twin track approach. Nursing Standard.'), fake({ results: [] }, cr([item('A twin track approach: Health professionals must work together. Paul Corry reports', 'Corry', 2004), item('A Twin-Track Approach to Building Desmosomes', 'Nekrasova', 2012)])));
+assert.equal(r.verdict, 'verified');
 console.log('checkReference ok');
+// BibTeX and RIS are read too
+{
+  const b = parseReferences(String.raw`@article{k, title={Test-enhanced learning}, author={Roediger, Henry L. and Karpicke, Jeffrey D.}, journal={Psychological Science}, year={2006}, doi={10.1111/j.1467-9280.2006.01693.x}}
+@book{m, title={{\"U}ber {N}etze}, author={M{\"u}ller, J{\"o}rg}, year=2020}`);
+  assert.equal(b.length, 2); assert.equal(b[0].firstAuthor, 'Roediger'); assert.equal(b[0].year, 2006); assert.equal(b[0].doi, '10.1111/j.1467-9280.2006.01693.x');
+  assert.equal(b[1].firstAuthor, 'Müller'); assert.equal(b[1].title, 'Über Netze');
+  const r2 = parseReferences('TY  - JOUR\nAU  - Hattie, John\nAU  - Timperley, Helen\nTI  - The power of feedback\nPY  - 2007\nJO  - Review of Educational Research\nER  - \n');
+  assert.equal(r2.length, 1); assert.equal(r2[0].firstAuthor, 'Hattie'); assert.equal(r2[0].title, 'The power of feedback'); assert.equal(r2[0].year, 2007);
+  console.log('bibtex/ris ok');
+}
