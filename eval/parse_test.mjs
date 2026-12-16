@@ -122,6 +122,20 @@ assert.equal(splitSentences('Fast thinking misleads (Kahneman, 2011). t-SNE maps
 r = await checkReference(one('Corry, P. (2004). A twin track approach. Nursing Standard.'), fake({ results: [] }, cr([item('A twin track approach: Health professionals must work together. Paul Corry reports', 'Corry', 2004), item('A Twin-Track Approach to Building Desmosomes', 'Nekrasova', 2012)])));
 assert.equal(r.verdict, 'verified');
 console.log('checkReference ok');
+// A wrong DOI still goes through the author and year checks (no "fix" pointing at a namesake)
+{
+  const doiFetch = (doiItem, found) => async url => url.includes('openalex.org/works/https') ? { __status: 404 }
+    : url.includes('openalex.org/works?') ? { results: [] } : url.includes('query.bibliographic') ? cr(found) : { message: doiItem };
+  const elsewhere = item('Massage-based bedtime routine: impact on sleep, mood and development', 'Field', 2017);
+  r = await checkReference(one('Smith, J. (2019). Deep learning. Nature, 521, 436-444. https://doi.org/10.1016/j.sleep.2017.09.010'), doiFetch(elsewhere, [item('Deep learning', 'LeCun', 2015)]));
+  assert.equal(r.verdict, 'otherwork'); assert.ok(r.issues[0].startsWith('The DOI 10.1016/j.sleep.2017.09.010 belongs to a different work'));
+  r = await checkReference(one('LeCun, Y. (2015). Deep learning. Nature. https://doi.org/10.1016/j.sleep.2017.09.010'), doiFetch(elsewhere, [item('Deep learning', 'LeCun', 2015)]));
+  assert.equal(r.verdict, 'mismatch'); assert.equal(r.label, 'Wrong DOI');
+  r = await checkReference(one('Smith, J. (2015). Deep learning. Nature. https://doi.org/10.1016/j.sleep.2017.09.010'), doiFetch(elsewhere, [item('Deep learning', 'LeCun', 2015)]));
+  assert.equal(r.verdict, 'mismatch'); assert.ok(r.issues.some(i => i.startsWith('No author named Smith')));
+  console.log('wrong doi ok');
+}
+
 // BibTeX and RIS are read too
 {
   const b = parseReferences(String.raw`@article{k, title={Test-enhanced learning}, author={Roediger, Henry L. and Karpicke, Jeffrey D.}, journal={Psychological Science}, year={2006}, doi={10.1111/j.1467-9280.2006.01693.x}}

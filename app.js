@@ -84,8 +84,12 @@ function renderCard(li, ref, res) {
   const f = li.querySelector('.found');
   if (res.verdict === 'verified') f.innerHTML = recordHtml(res.match, 'Found:');
   else if (res.verdict === 'mismatch') {
-    f.innerHTML = recordHtml(res.match, 'Real record:') + `<button type="button" class="btn fix">Copy this record (APA-like)</button><p class="subnote">Only cite a paper you have read.</p>`;
-    f.querySelector('.fix').onclick = e => { navigator.clipboard.writeText(apa(res.match)); e.target.textContent = 'Copied'; };
+    // No "corrected" citation when none of the cited authors is on the record: it may be another paper.
+    if (!aiChecks(res)) f.innerHTML = recordHtml(res.match, 'Record with this title (check the authors):');
+    else {
+      f.innerHTML = recordHtml(res.match, 'Real record:') + `<button type="button" class="btn fix">Copy this record (APA-like)</button><p class="subnote">Only cite a paper you have read.</p>`;
+      f.querySelector('.fix').onclick = e => { navigator.clipboard.writeText(apa(res.match)); e.target.textContent = 'Copied'; };
+    }
   } else if (res.verdict === 'retracted') {
     f.innerHTML = recordHtml(res.match, 'Record:');
   } else if (res.verdict === 'partial' || res.verdict === 'otherwork') {
@@ -114,7 +118,7 @@ function claimChip(c, refs, results, ai) {
       const a = ai.get(c.idx + ':' + l.ref);
       if (a === undefined) chip = `<span class="chip mute">${$('#useAI').checked ? 'AI reading abstract…' : 'AI check off'}</span>`;
       else {
-        const t = { supported: 'ok', contradicted: 'bad', unclear: 'warn', noabstract: 'mute', error: 'mute' }[a.verdict];
+        const t = { supported: 'ok', contradicted: 'warn', unclear: 'warn', noabstract: 'mute', error: 'mute' }[a.verdict];
         chip = `<span class="chip ${t}">${esc(a.label)}</span>`;
         if (a.evidence) ev = `<blockquote class="evidence">${esc(a.evidence)}<small>closest abstract evidence · ${esc(res.match.source)}${a.verdict === 'supported' ? ` · model score: entails ${Math.round(a.p * 100)}%` : a.verdict === 'contradicted' || a.maybe ? ` · model score: contradicts ${Math.round(a.p * 100)}%` : ''}</small></blockquote>`;
         const more = (a.top || []).filter(t => t.sentence !== a.evidence);
@@ -187,7 +191,7 @@ async function run(e) {
   const status = $('#ai-status');
   const aiLoad = useAI ? loadAI((f, total) => {
     status.hidden = false;
-    status.innerHTML = `Loading on-device models · ${Math.round(f * 100)}% of ${(total / 1e6).toFixed(0)} MB (downloaded once, then cached)<div class="bar"><i style="width:${(f * 100).toFixed(1)}%"></i></div>`;
+    status.innerHTML = `Loading on-device models · ${Math.round(f * 100)}% of ${(total / 1e6).toFixed(0)} MB of models, plus about 27 MB of runtime (downloaded once, then cached)<div class="bar"><i style="width:${(f * 100).toFixed(1)}%"></i></div>`;
   }).then(() => { status.hidden = true; return true; }, err => { status.hidden = false; status.textContent = `On-device AI could not start (${err.message}). Reference checks still work.`; return false; }) : Promise.resolve(false);
 
   const aiJobs = [];

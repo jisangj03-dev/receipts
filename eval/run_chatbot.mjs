@@ -1,5 +1,5 @@
-// The real situation: reference lists a chatbot wrote for students. A small general-purpose chatbot,
-// answering from memory with no web access, was asked by five "students" for 10 APA references each
+// The real situation: reference lists a chatbot wrote for students. A small general-purpose chatbot
+// (Claude Haiku 5.5, 2026-12-15, no tools; prompt in eval/chatbot_prompt.txt), answering from memory, was asked by five "students" for 10 APA references each
 // on an essay topic (eval/chatbot_refs.txt, 49 entries; it gave 9 for one topic).
 // Ground truth (eval/chatbot_truth.json) was set by hand from each DOI's Crossref record and, for the
 // 4 entries without a DOI, from the publisher's page: 47 are correct, 2 carry a DOI that belongs to a

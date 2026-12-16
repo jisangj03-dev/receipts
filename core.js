@@ -376,16 +376,17 @@ export async function checkReference(ref, fetchJson) {
     if (m) Object.assign(best.c, { volume: m.volume || null, issue: m.issue || null, pages: m.page ? m.page.replace('-', '–') : null, venue: best.c.venue || (m['container-title'] || [])[0] || null });
   };
 
+  // A bad DOI with a real title found elsewhere still goes through the author and year checks below,
+  // so a wrong DOI on a namesake ("Deep learning", Nature) never offers someone else's paper as the fix.
+  let doiIssue = null, doiLabel = null;
   if (ref.doi && doiStatus === 'missing') {
-    if (best && best.tSim >= 0.85) await fill();
-    if (best && best.tSim >= 0.85) return { ...result, verdict: 'mismatch', label: 'Broken DOI', issues: [`The DOI ${ref.doi} does not resolve, but a paper with this title exists${best.c.doi ? ' (DOI ' + best.c.doi + ')' : ''}.`] };
-    return { ...result, verdict: 'notfound', label: 'DOI does not exist', issues: [`The DOI ${ref.doi} is not registered, and no paper with this title was found.`] };
+    if (!best || best.tSim < 0.85) return { ...result, verdict: 'notfound', label: 'DOI does not exist', issues: [`The DOI ${ref.doi} is not registered, and no paper with this title was found.`] };
+    doiIssue = `The DOI ${ref.doi} does not resolve, but a paper with this title exists${best.c.doi ? ' (DOI ' + best.c.doi + ')' : ''}.`; doiLabel = 'Broken DOI';
   }
   if (ref.doi && doiCand && !doiGood) {
     const issue = `The DOI ${ref.doi} belongs to a different work: “${doiCand.title}”.`;
-    if (best && best !== scored.find(s => s.c === doiCand) && best.tSim >= 0.85) await fill();
-    if (best && best !== scored.find(s => s.c === doiCand) && best.tSim >= 0.85) return { ...result, verdict: 'mismatch', label: 'Wrong DOI', issues: [issue] };
-    return { ...result, match: doiCand, verdict: 'notfound', label: 'DOI points elsewhere', issues: [issue + ' No paper with the cited title was found.'] };
+    if (!best || best.c === doiCand || best.tSim < 0.85) return { ...result, match: doiCand, verdict: 'notfound', label: 'DOI points elsewhere', issues: [issue + ' No paper with the cited title was found.'] };
+    doiIssue = issue; doiLabel = 'Wrong DOI';
   }
   if (!best || best.tSim < 0.6) return oaDown
     ? { ...result, verdict: 'notfound', label: 'Not in Crossref', issues: ['OpenAlex could not be searched just now, and Crossref has no work with this title. Conference papers, preprints and books are often only in OpenAlex, so retry later (or add a free OpenAlex key) before treating this as fabricated.'] }
@@ -398,14 +399,15 @@ export async function checkReference(ref, fetchJson) {
   // Same title, none of the cited authors and a different year: as likely a namesake, review or reprint
   // as a mis-cited paper. Say so, and offer no "corrected" citation.
   if (ref.firstAuthor && best.c.authors.length && !best.am.any && best.yOk === false) return { ...result, verdict: 'otherwork', label: 'Same title, different work?',
-    issues: [`The only record with this title is by ${authorsList} (${best.c.year}), not ${ref.firstAuthor} (${ref.year}). Either your entry has the wrong authors and year, or that record is a different work with the same title (a review, reprint or namesake), and the work you cited is not indexed. Check before changing your citation.`] };
+    issues: [...(doiIssue ? [doiIssue] : []), `The only record with this title is by ${authorsList} (${best.c.year}), not ${ref.firstAuthor} (${ref.year}). Either your entry has the wrong authors and year, or that record is a different work with the same title (a review, reprint or namesake), and the work you cited is not indexed. Check before changing your citation.`] };
   const issues = [];
   if (ref.firstAuthor && !best.am.first && best.c.authors.length) issues.push(best.am.any
     ? `${ref.firstAuthor} is an author, but not the first author (first author: ${best.c.authors[0]}).`
     : `No author named ${ref.firstAuthor} on this paper (authors: ${authorsList}).`);
   if (best.yOk === false) issues.push(`Year cited as ${ref.year}, but the record found is from ${best.c.year}${best.am.first ? ' (if it is a reprint or later edition, your year may be right)' : ''}.`);
   const retracted = best.c.retracted ? `This paper has been retracted. Do not cite it as evidence, except when writing about the retraction.` : null;
-  if (issues.length) { await fill(); return { ...result, verdict: retracted ? 'retracted' : 'mismatch', label: retracted ? 'Retracted' : 'Real title, wrong details', issues: retracted ? [retracted, ...issues] : issues }; }
+  if (doiIssue) issues.unshift(doiIssue);
+  if (issues.length) { await fill(); return { ...result, verdict: retracted ? 'retracted' : 'mismatch', label: retracted ? 'Retracted' : doiLabel || 'Real title, wrong details', issues: retracted ? [retracted, ...issues] : issues }; }
   if (retracted) return { ...result, verdict: 'retracted', label: 'Retracted', issues: [retracted] };
   return { ...result, verdict: 'verified', label: 'Verified', issues: [] };
 }

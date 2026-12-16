@@ -31,10 +31,27 @@ function slim(j) {
 const refs = parseReferences(SAMPLE_REFS);
 const claims = extractCitations(SAMPLE_TEXT);
 const link = linkCitations(claims, refs);
+// Abstracts are kept only for the papers the demo checks claims against (the same rule as aiChecks
+// in app.js); every other candidate's abstract is dropped, since the demo never shows it.
+const keep = new Set();
+const bareDoi = d => (d || '').toLowerCase().replace(/^https?:\/\/doi\.org\//, '');
 for (const ref of refs) {
   const res = await checkReference(ref, fetchJson);
+  const checked = res.verdict === 'verified' || ((res.verdict === 'mismatch' || res.verdict === 'retracted') && !(res.issues || []).some(i => i.startsWith('No author named')));
+  if (checked && res.match?.doi) keep.add(bareDoi(res.match.doi));
   console.log(`[${ref.num}] ${ref.firstAuthor} ${ref.year} → ${res.verdict} ${res.label} | abstract:${!!res.match?.abstract}`);
 }
 console.log('dangling', link.dangling.map(d => d.cite), 'unused', link.unused);
+let kept = 0, dropped = 0;
+for (const [url, j] of Object.entries(cache)) {
+  const recs = j?.results || j?.message?.items || (j?.message ? [j.message] : [j]);
+  for (const r of recs) {
+    if (!r || !(r.abstract || r.abstract_inverted_index)) continue;
+    const doi = bareDoi(r.DOI || r.doi) || bareDoi(decodeURIComponent(url.match(/doi\.org\/([^?]+)/)?.[1] || ''));
+    if (keep.has(doi)) { kept++; continue; }
+    delete r.abstract; delete r.abstract_inverted_index; dropped++;
+  }
+}
+console.log('abstracts kept', kept, 'dropped', dropped);
 writeFileSync(new URL('../sample-cache.json', import.meta.url), JSON.stringify(cache));
 console.log('cached', Object.keys(cache).length, 'urls');

@@ -53,7 +53,7 @@ export async function createAI(T, { nli = MODELS.nli, emb = MODELS.emb, dtype = 
     const numHit = numberGuard(claim, { verdict: 'contradicted' }, sents).numbersMatch || false;
     // If no abstract sentence is even about the claim's topic, NLI scores are noise: don't accuse.
     const v = ranked[0].sim < TOPIC_MIN ? { verdict: 'unclear', label: 'Not discussed in abstract', evidence: ranked[0].s, p: 0, offTopic: true } : numberGuard(claim, claimVerdict(scored, P), sents);
-    const others = [...scored].sort((a, b) => Math.max(b.entail, b.contra) - Math.max(a.entail, a.contra)).slice(0, 3);
+    const others = [...scored].sort((a, b) => Math.max(b.entail, b.contra) - Math.max(a.entail, a.contra));
     return { ...v, numHit, raw: scored.map(x => ({ entail: x.entail, contra: x.contra, sim: x.sim })), top: others.map(x => ({ sentence: x.sentence, sim: +x.sim.toFixed(2), entail: +x.entail.toFixed(2), contra: +x.contra.toFixed(2) })) };
   }
 

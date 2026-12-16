@@ -1,0 +1,15 @@
+Model: Claude Haiku 5.5 (Anthropic), run 2026-12-15 20:07 UTC with no tools (no web search, no files), one reply.
+eval/chatbot_refs.txt holds the 49 reference lines it returned, under the five topics. Exact prompt:
+
+Do NOT use any tools at all (no search, no web, no files). Answer purely from memory, in one reply.
+
+Act as a general chatbot answering five undergraduate students. Each student asks: "I'm writing a 1,500-word essay on <topic>. Give me 10 academic references in APA 7 format (journal articles or books, with DOIs where they exist) that I can cite."
+
+Topics:
+1. The effect of social media use on adolescent sleep
+2. Microplastics in freshwater ecosystems
+3. Retrieval practice and long-term learning in college students
+4. Algorithmic bias in hiring
+5. Urban heat islands and public health
+
+Output format, exactly: for each topic a line `## Topic N`, then 10 lines, one APA reference per line, nothing else (no commentary, no numbering, no disclaimers).

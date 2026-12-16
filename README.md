@@ -12,7 +12,7 @@ Everything runs in your browser. There is no server of our own and no account, a
 
 ## Why
 
-AI writing tools invent references that look perfect. Walters & Wilder (2023, *Scientific Reports*) found that 55% of the citations GPT‑3.5 produced were fabricated (18% for GPT‑4), and that 43% of GPT‑3.5's real citations had substantive errors (24% for GPT‑4). The hard case is the **chimera**: a real paper title with the wrong authors or year, or a real paper cited for something it never says. A link checker can't catch that, and checking 40 references by hand is slow.
+AI writing tools invent references that look perfect. Walters & Wilder (2023, *Scientific Reports*) found that 55% of the citations GPT‑3.5 produced were fabricated (18% for GPT‑4), and that 43% of GPT‑3.5's real citations had substantive errors (24% for GPT‑4). Newer models do better, and the errors that remain are harder to see: in my own test below, a small current chatbot wrote 49 references from memory, and 2 of them carried a real DOI that opens a different paper while every other detail looked right. The hard case is the **chimera**: a real paper title with the wrong authors or year, or a real paper cited for something it never says. A link checker can't catch that, and checking 40 references by hand is slow.
 
 ## Who it's for
 
@@ -29,24 +29,26 @@ AI writing tools invent references that look perfect. Walters & Wilder (2023, *S
 | **Retracted** | The record is marked retracted in OpenAlex or Crossref. |
 | **Close, not exact** | The nearest record's title-word F1 is 0.6–0.85. It may be a different paper. |
 | **No matching record** / **Not in Crossref** | Nothing above 0.6. Fabricated, or a book, thesis or very new paper the indexes lack. "Not in Crossref" is shown instead when the OpenAlex search budget was used up, so only Crossref was searched: retry later before treating it as fabricated. |
-| **Broken DOI** / **Wrong DOI** | The DOI does not resolve, or belongs to another paper, while the title matches a real one. |
+| **Broken DOI** / **Wrong DOI** | The DOI does not resolve, or belongs to another paper, while the title matches a real one. The author and year checks still apply: if none of the cited authors is on that paper, it is shown as "Same title, different work?" or with the author problem, and no corrected citation is offered. |
 | **DOI does not exist** / **DOI points elsewhere** | The same, but no paper with the cited title was found either. |
 | **No title found** / **Lookup failed** | Receipts could not read a title in the entry, or could not reach the indexes. Nothing was judged. |
 | **Web source** | A web page or report: listed, not judged. |
 | **Supported by abstract** | The model's highest entailment score for an abstract passage is at least 0.3 and at least its highest contradiction score. |
 | **Abstract says otherwise** | An on-topic passage (similarity ≥ 0.55) scores at least 0.95 for contradiction, and at least 0.9 above the best entailment score. Read the passage: this is the verdict the model gets wrong most often (see Evaluation). |
 | **May disagree — read the passage** | Some passage scores at least 0.5 for contradiction, but not enough for the verdict above. |
+| **Numbers match — check wording** | The model leaned to "contradicted", but every number in the claim appears in one abstract sentence, so Receipts does not accuse. |
 | **Not stated in abstract** / **Not discussed in abstract** | None of the above, or no abstract sentence is on the claim's topic (similarity < 0.5). Open the paper. |
 | **No abstract in the index** / **Source not found** | Nothing to check the sentence against. |
 
-The claim check runs only on a record that is the cited paper (Verified, or real with wrong details or retracted when the cited author is on it). For a near or namesake match the page says "Not checked", so the model never reads the wrong paper's abstract.
-| **Numbers match — check wording** | The model leaned to "contradicted", but every number in the claim appears in one abstract sentence, so Receipts does not accuse. |
+The claim check runs only on a record that is the cited paper (Verified, or real with wrong details or retracted when a cited author is on it). For a near or namesake match, or a record with none of the cited authors, the page says "Not checked", so the model never reads the wrong paper's abstract. "Abstract says otherwise" is shown in amber, like the other "read this" verdicts, not in red.
 
 ## How it compares
 
 - **Crossref Simple Text Query** and reference managers turn a reference string into a DOI. They don't tell you that the author or year is wrong, or whether the paper supports your sentence.
 - **scite** Reference Check reads an uploaded manuscript on scite's servers and reports how *other* papers have cited each reference (supporting or contrasting statements, retractions). That tells you whether a source is disputed, not whether your sentence matches it. Receipts flags retractions too, from the index records.
 - **Receipts** checks your own sentences against the cited abstract, in the browser, for free — at the cost of a small model that only sees abstracts.
+
+These are the two tools I compared; I have not surveyed every reference checker, so other tools may also compare sentences with sources.
 
 ## How the AI works
 
@@ -55,7 +57,7 @@ The claim check runs only on a record that is the cited paper (Verified, or real
 | Parse | Rule-based parser for APA, MLA, IEEE, Harvard, Vancouver, plus BibTeX and RIS entries (turned into APA-like lines first); extracts numeric `[1–3]` / `(1)`, parenthetical `(A, 2020; B & C, 2019)`, MLA `(Smith 12)` and narrative `Smith et al. (2020)` citations | browser |
 | Find | OpenAlex DOI lookup → title search (sorted by citations); Crossref bibliographic search with title, first author and year | public APIs |
 | Match | Score = title word overlap × 0.7 + first author 0.15 (listed but not first: 0.07) + year ±1 0.15 + a tiny citation-count tie-break; corrections, errata, replies, comments and book reviews (or a record whose title names the cited author) −0.4 and never taken as the cited paper. Title overlap is an F1 score over title words without common stop words; verdict thresholds 0.85 and 0.6 | browser |
-| Retrieve evidence | `all-MiniLM-L6-v2` sentence embeddings pick the 3 abstract sentences closest to the claim | browser (Web Worker) |
+| Retrieve evidence | `all-MiniLM-L6-v2` sentence embeddings pick the 3 abstract sentences closest to the claim; the page lists every passage the model read, with its scores | browser (Web Worker) |
 | Judge | `nli-deberta-v3-xsmall` natural-language inference: entailment / contradiction / neutral for each evidence sentence and the top two read together | browser (Web Worker) |
 | Guard rails | If no abstract sentence is on the claim's topic (similarity < 0.5), say "Not discussed" instead of guessing. A contradiction counts only if the model is confident (≥ 0.95, and at least 0.9 above its best entailment score) and the passage is on topic (similarity ≥ 0.55); weaker ones are shown as "May disagree — read the passage". These cut-offs, and the number of evidence sentences, were chosen on the SciFact train split by [`eval/choose_cutoffs.mjs`](eval/choose_cutoffs.mjs). If every number in the claim appears together in one abstract sentence, never say "contradicted" | browser |
 
@@ -67,17 +69,17 @@ All datasets, scripts, raw results and the saved index responses are in [`eval/`
 
 | Test | Set | Result |
 |---|---|---|
-| Reference verdicts, hand-built | 20 real papers, 10 chimeras (real title with the wrong authors or year), 10 invented, 3 wrong DOIs (`eval/refs_dataset.json`) | **43/43** — real 20/20 verified; chimeras 10/10, invented 10/10 and wrong DOIs 3/3 flagged. Crossref alone (as when the OpenAlex budget is used up): 41/43 — two famous papers have look-alike records |
+| Reference verdicts, hand-built | 20 real papers, 10 chimeras (real title with the wrong authors or year), 10 invented, 3 wrong DOIs (`eval/refs_dataset.json`) | **43/43** — real 20/20 verified; chimeras 10/10, invented 10/10 and wrong DOIs 3/3 flagged. Crossref alone (as when the OpenAlex budget is used up): 41/43 — "Attention is all you need" is matched to a later record with the same title (flagged as a wrong year), and the AlphaFold paper is not found by Crossref's search |
 | Reference verdicts, held-out | 24 random Crossref journal articles formatted APA without DOI, plus 24 single-error chimeras made from them (12 with another paper's authors, 12 with the year +3) (`eval/heldout_sample.json`) | **48/48** — 24/24 real verified, 24/24 chimeras flagged. Crossref alone: the same |
-| Reference verdicts, chatbot-written | 49 APA references a small general-purpose chatbot wrote from memory, with no web access, for five student essay topics (`eval/chatbot_refs.txt`). Truth set by hand from each DOI's Crossref record: 47 correct, 2 with a DOI that belongs to another paper (`eval/chatbot_truth.json`) | **49/49** — 47/47 correct entries verified, 2/2 wrong DOIs caught. Crossref alone: 45/47 (one not found, one close match only) |
-| Claim judgements, independent | SciFact dev split (Wadden et al., 2020): 340 claim–abstract pairs annotated by experts | **212/340 (62%)**. *Supported by abstract* is right 65/73 times (89%); *Abstract says otherwise* 28/43 (65%); 7 of 138 real supports are wrongly called contradicted. Of the 71 real contradictions, 28 are caught outright and 18 more are shown as "May disagree" (73 pairs get that label in all). With my first cut-offs, chosen on the 18 development claims, it was 191/340 and *says otherwise* was right only 46/116 (40%) — `eval/results_scifact_dev_v1_frozen.json` |
+| Reference verdicts, chatbot-written | 49 APA references a small general-purpose chatbot (Claude Haiku 5.5, run on 2026-12-15 with no tools or web access) wrote from memory for five student essay topics (`eval/chatbot_refs.txt`; exact prompt in `eval/chatbot_prompt.txt`). Truth set by hand from each DOI's Crossref record: 47 correct, 2 with a DOI that belongs to another paper (`eval/chatbot_truth.json`) | **49/49** — 47/47 correct entries verified, 2/2 wrong DOIs caught. Crossref alone: 45/47 (one not found, one close match only) |
+| Claim judgements, independent | SciFact dev split (Wadden et al., 2020): 340 claim–abstract pairs annotated by experts | **212/340 (62%)**. *Supported by abstract* is right 65/73 times (89%); *Abstract says otherwise* 28/43 (65%); of the 138 real supports, 65 (47%) are marked Supported, 66 are shown as "Not stated" or "May disagree" and 7 are wrongly called contradicted. Of the 71 real contradictions, 28 are caught outright and 18 more are shown as "May disagree" (73 pairs get that label in all). With my first cut-offs, chosen on the 18 development claims, it was 191/340 and *says otherwise* was right only 46/116 (40%) — `eval/results_scifact_dev_v1_frozen.json` |
 | Claim judgements, development | 18 claims over 5 papers (8 supported, 6 contradicted, 4 not in abstract) | 13/18 — supported 7/8, not stated 4/4, contradicted 2/6 (the other 4 are shown as "May disagree"). The supported miss is arithmetic: "a majority … were fabricated" vs "55%" |
 
-The held-out reference set was drawn after the first matcher was written. I re-ran it after each matcher change, and one fix came from a miss it showed (a short article whose subtitle names its own author was taken for a book review; before that fix it was 23/24 real), so treat it as lightly used rather than untouched. The chatbot-written set was added last.
+The held-out reference set was drawn after the first matcher was written. I re-ran it after each matcher change, and one fix came from a miss it showed (a short article whose subtitle names its own author was taken for a book review; before that fix it was 23/24 real), so treat it as lightly used rather than untouched. The chatbot-written set was added in commit `b3ced27`, after the matcher's namesake and preprint rules; its first run there used Crossref alone (45/47, wrong DOIs 2/2, `results_chatbot_crossref_only.json`). The one matcher fix made after that (the subtitle case above) does not change its result: re-run with the earlier `core.js`, it is also 47/47 and 2/2.
 
 **How the claim settings were chosen.** [`eval/choose_cutoffs.mjs`](eval/choose_cutoffs.mjs) reads the saved model scores of the SciFact *train* split (919 pairs) and applies one rule, fixed before looking at the result: among settings whose "says otherwise" precision on train is at least 70% (and that say it at least 10 times), take the best macro-F1. It compares runs that give the model the 3 or the 5 closest abstract sentences (`results_scifact_train.json`, `results_scifact_train_k5.json`; 3 won, macro-F1 0.611 against 0.593) and runs with the larger `nli-deberta-v3-small` model (`results_scifact_train_nli-deberta-v3-small.json`; 0.545). The dev split was not used to pick anything, but I did look at it: an earlier dev run is what showed that my first cut-offs were poor, and that is why I re-chose them on train.
 
-**The claim checker is the weak part.** The 18-claim set is a development set: I built the guard rails while looking at it and changed one label ("Testing works only when…") between runs, so it says little. SciFact is the honest number: *Supported by abstract* is usually right, while *Abstract says otherwise* is right about two times in three — so the page treats it as a reason to read the passage, not as a finding.
+**The claim checker is the weak part.** The 18-claim set is a development set: I built the guard rails while looking at it and changed one label ("Testing works only when…") between runs, so it says little. SciFact is the honest number: *Supported by abstract* is usually right, while *Abstract says otherwise* is right about two times in three — so the page treats it as a reason to read the passage, not as a finding. It also misses many real supports: about half of the sentences an abstract does back are shown as "Not stated" or "May disagree", so those labels mean "check it yourself", not "unsupported".
 
 Reproduce:
 
@@ -127,6 +129,7 @@ Files: `index.html`, `styles.css`, `app.js` (UI), `core.js` (parsing, lookups, m
 
 ## External dependencies
 
+- The demo (`sample-cache.json`) carries the index responses for its eight references, with the abstracts of only the five papers whose claims it checks and that have one in the index (Freeman, Hattie, Mueller, Roediger, Walters), as OpenAlex and Crossref return them; every other abstract is removed. The eval cache (`eval/cache.json`) holds no abstracts.
 - [OpenAlex API](https://openalex.org) (data CC0) and [Crossref REST API](https://www.crossref.org/documentation/retrieve-metadata/rest-api/) — free.
 - [Transformers.js 4.3.2](https://github.com/huggingface/transformers.js) from jsDelivr; models from the Hugging Face hub.
 - Models: [`Xenova/nli-deberta-v3-xsmall`](https://huggingface.co/Xenova/nli-deberta-v3-xsmall) (from `cross-encoder/nli-deberta-v3-xsmall`, Apache-2.0) and [`Xenova/all-MiniLM-L6-v2`](https://huggingface.co/Xenova/all-MiniLM-L6-v2) (Apache-2.0).
