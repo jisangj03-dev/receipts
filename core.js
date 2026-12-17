@@ -440,7 +440,11 @@ export function claimVerdict(scores, P = CLAIM) {
   const strong = own.filter(s => s.contra >= P.contra && (s.sim ?? 1) >= P.sim);
   if (strong.length) {
     const ev = strong.reduce((a, b) => (b.contra > a.contra ? b : a));
-    if (ev.contra - e.entail >= P.margin) return { verdict: 'contradicted', label: 'Abstract says otherwise', evidence: ev.sentence, p: ev.contra };
+    // The strongest contradiction decides and is shown. If a passage closer to the claim's topic also leans
+    // against it, it is shown too: it is often the one a reader expects (the result itself, not a side finding).
+    const near = own.filter(s => s.contra >= 0.5 && (s.sim ?? 1) >= P.sim).reduce((a, b) => ((b.sim ?? 1) > (a.sim ?? 1) ? b : a), ev);
+    const also = near.sentence !== ev.sentence && !ev.sentence.includes(near.sentence) ? { sentence: near.sentence, contra: near.contra } : undefined;
+    if (ev.contra - e.entail >= P.margin) return { verdict: 'contradicted', label: 'Abstract says otherwise', evidence: ev.sentence, p: ev.contra, also };
   }
   // Weaker contradictions are wrong too often to accuse; point at the passage instead.
   if (c.contra >= 0.5) return { verdict: 'unclear', label: 'May disagree — read the passage', evidence: c.sentence, p: c.contra, maybe: true };

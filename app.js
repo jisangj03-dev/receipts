@@ -82,7 +82,7 @@ function recordHtml(rec, lead) {
   return `<div class="rec">${lead} <b>${esc(rec.title)}</b><br><span class="meta">${esc(authorsShort(rec.authors))} · ${esc(rec.year ?? 'n.d.')}${rec.venue ? ' · ' + esc(rec.venue) : ''} · ${esc(rec.source)}${rec.doi ? ` · <a href="https://doi.org/${esc(rec.doi)}" target="_blank" rel="noopener">doi:${esc(rec.doi)}</a>` : ''}</span></div>`;
 }
 function renderCard(li, ref, res) {
-  li.className = 'card ' + (res ? tone[res.verdict] : '');
+  li.className = 'card ' + (res ? (res.label === 'Not in Crossref' ? 'warn' : tone[res.verdict]) : '');
   li.querySelector('.num').textContent = `[${ref.num}] ${ref.firstAuthor || ''} ${ref.year || ''}`.trim();
   li.querySelector('.raw').textContent = ref.raw;
   const stamp = li.querySelector('.stamp');
@@ -119,7 +119,7 @@ function claimChip(c, refs, results, ai) {
     const tag = `<span class="cite">[${ref.num}] ${esc(ref.firstAuthor || '')} ${esc(ref.year || '')}</span>`;
     let chip, ev = '';
     if (!res) chip = `<span class="chip mute">checking source…</span>`;
-    else if (res.verdict === 'notfound') chip = `<span class="chip bad">Source not found — nothing to check against</span>`;
+    else if (res.verdict === 'notfound') chip = res.label === 'Not in Crossref' ? `<span class="chip warn">Source not in Crossref (OpenAlex could not be searched) — not checked</span>` : `<span class="chip bad">Source not found — nothing to check against</span>`;
     else if (res.verdict === 'web' || res.verdict === 'error') chip = `<span class="chip mute">${esc(stampText[res.verdict])}</span>`;
     else if (!aiChecks(res)) chip = `<span class="chip warn">Not checked: the record found may not be the paper you cited</span> <span class="chip warn">reference: ${esc(res.label)}</span>`;
     else {
@@ -129,7 +129,8 @@ function claimChip(c, refs, results, ai) {
         const t = { supported: 'ok', contradicted: 'warn', unclear: 'warn', noabstract: 'mute', error: 'mute' }[a.verdict];
         chip = `<span class="chip ${t}">${esc(a.label)}</span>`;
         if (a.evidence) ev = `<blockquote class="evidence">${esc(a.evidence)}<small>closest abstract evidence · ${esc(res.match.source)}${a.verdict === 'supported' ? ` · model score: entails ${Math.round(a.p * 100)}%` : a.verdict === 'contradicted' || a.maybe ? ` · model score: contradicts ${Math.round(a.p * 100)}%` : ''}</small></blockquote>`;
-        const more = (a.top || []).filter(t => t.sentence !== a.evidence);
+        if (a.also) ev += `<blockquote class="evidence">${esc(a.also.sentence)}<small>closest to the claim's topic, also leans against it · model score: contradicts ${Math.round(a.also.contra * 100)}%</small></blockquote>`;
+        const more = (a.top || []).filter(t => t.sentence !== a.evidence && t.sentence !== a.also?.sentence);
         if (more.length) ev += `<details class="more"><summary>Other passages the model read (${more.length})</summary>${more.map(t => `<p>${esc(t.sentence)} <small>${t.bg ? 'background, not counted · ' : ''}entails ${Math.round(t.entail * 100)}% · contradicts ${Math.round(t.contra * 100)}%</small></p>`).join('')}</details>`;
       }
       if (res.verdict !== 'verified') chip += ` <span class="chip warn">reference: ${esc(res.label)}</span>`;
@@ -146,20 +147,24 @@ function render(st) {
   const aiv = k => [...ai.values()].filter(a => a.verdict === k).length;
   // Three groups first: what looks fine, what to read yourself, what is a problem. Zero lines are left out.
   const claimHas = f => claims.filter(c => c.links.some(l => f(ai.get(c.idx + ':' + l.ref), results.get(l.ref)))).length;
-  const R = 'reference', C = 'claim', dis = claimHas(a => a?.verdict === 'contradicted' || a?.maybe || a?.numbersMatch);
+  const R = 'reference', C = 'claim', dis = claimHas(a => a?.verdict === 'contradicted' || a?.maybe);
+  // OpenAlex could not be searched: "not found" then means only "not in Crossref", a lookup gap, not proof.
+  const gap = [...results.values()].filter(r => r.verdict === 'notfound' && r.label === 'Not in Crossref').length;
   const tiers = [ // [count, noun, rest of the line]
     ['ok', 'Looks fine', [[v('verified'), null, `of ${refs.length} references verified`], [aiv('supported'), C, 'backed by the abstract']]],
     ['warn', 'Read it yourself', [
       [v('mismatch'), R, 'real, but cited with wrong details'],
       [v('partial') + v('otherwork'), R, 'with only a near or namesake match'],
+      [gap, R, 'not in Crossref (OpenAlex could not be searched): check again later'],
       [dis, C, 'the abstract may disagree with'],
+      [claimHas(a => a?.numbersMatch), C, 'whose numbers match the abstract: check the wording'],
       [claimHas(a => a?.verdict === 'unclear' && !a.maybe && !a.numbersMatch), C, 'the abstract does not state: open the paper'],
     ]],
     ['bad', 'Problem', [
-      [v('notfound'), R, 'not found in any index'],
+      [v('notfound') - gap, R, 'not found in any index'],
       [v('retracted'), R, 'retracted'],
       [link.dangling.length, 'in-text citation', 'with no reference'],
-      [claimHas((a, r) => ['notfound', 'retracted'].includes(r?.verdict)), C, 'resting on a missing or retracted source'],
+      [claimHas((a, r) => ['notfound', 'retracted'].includes(r?.verdict) && r.label !== 'Not in Crossref'), C, 'resting on a missing or retracted source'],
     ]],
   ];
   $('#summary').innerHTML = tiers.map(([t, name, rows]) => {
